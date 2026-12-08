@@ -1,4 +1,4 @@
-# Créditos y licencias de terceros
+# Créditos
 
 | Qué | De dónde | Licencia |
 |---|---|---|
@@ -6,4 +6,4 @@
 | Fuente Barlow Semi Condensed (`www/assets/font/`) | [Barlow](https://github.com/jpt/barlow) | SIL Open Font License 1.1 (`www/assets/font/OFL.txt`) |
 | Envoltura para Android | [Capacitor](https://capacitorjs.com) | MIT |
 
-Los nombres en español, las indicaciones, las rutinas, los consejos, el ícono y el código son de este proyecto (licencia MIT).
+El resto (código, textos, rutinas e ícono) es MIT.

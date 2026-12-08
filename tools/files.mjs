@@ -1,4 +1,4 @@
-// Escribe www/files.json: la lista que el service worker guarda para usar la app sin internet.
+// Lista de archivos que sw.js guarda para modo sin internet.
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 const root = new URL('../www/', import.meta.url).pathname;

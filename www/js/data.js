@@ -1,5 +1,4 @@
-// Ejercicios y fotos: free-exercise-db (Unlicense, dominio público) · https://github.com/yuhonas/free-exercise-db
-// Nombres, zonas e indicaciones en español: escritos para SECTOR.
+// Fotos e ids: https://github.com/yuhonas/free-exercise-db (Unlicense)
 // zona: piernas · gluteo · pecho · espalda · hombros · brazos · abdomen · movilidad · cardio
 // equipo: ninguno · mancuernas · maquina · polea · barra · kettlebell · liga
 const e = (id, nombre, zona, equipo, nivel, tip, extra = {}) => ({ id, nombre, zona, equipo, nivel, tip, ...extra });
@@ -59,7 +58,7 @@ export const ZONAS = { piernas: 'Piernas', gluteo: 'Glúteo', pecho: 'Pecho', es
 export const EQUIPOS = { ninguno: 'Sin equipo', mancuernas: 'Mancuernas', kettlebell: 'Kettlebell', liga: 'Liga', barra: 'Barra', maquina: 'Máquina', polea: 'Polea' };
 export const NIVELES = { 1: 'Principiante', 2: 'Intermedio', 3: 'Avanzado' };
 
-// Rutinas: [id, series, reps o segundos, descanso en segundos]
+// cantidad = reps, o segundos si el ejercicio es cronometrado
 const paso = (id, series, cantidad, descanso) => ({ id, series, cantidad, descanso });
 export const ROUTINES = [
   { id: 'principiante', nombre: 'Primer día', zona: 'cuerpo completo, suave', minutos: 15,

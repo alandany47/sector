@@ -1,5 +1,4 @@
-// Lógica del entrenamiento: pura, sin DOM, para poder probarla.
-// Un "paso" es una serie o un descanso. Los pasos con `segundos` corren solos.
+// Sin DOM para poder probarlo con node. Un paso es una serie o un descanso.
 
 export function buildSteps(routine, exercises) {
   const byId = Object.fromEntries(exercises.map(x => [x.id, x]));
@@ -16,7 +15,7 @@ export function buildSteps(routine, exercises) {
   return steps;
 }
 
-// Estado guardable en localStorage: solo números y el índice.
+// solo números: se guarda tal cual en localStorage
 export function start(steps, now) {
   return enter({ i: -1, endsAt: null, pausedLeft: null, startedAt: now, done: 0 }, steps, now);
 }
@@ -30,7 +29,6 @@ function enter(state, steps, now) {
   return { ...state, i, endsAt, pausedLeft: null };
 }
 
-// Pasa al siguiente paso. Cuenta la serie como hecha si el paso actual era una serie.
 export function next(state, steps, now) {
   const cur = steps[state.i];
   const done = state.done + (cur && cur.tipo === 'serie' ? 1 : 0);
@@ -59,7 +57,6 @@ export function resume(state, now) {
   return { ...state, endsAt: now + state.pausedLeft * 1000, pausedLeft: null };
 }
 
-// Suma o resta segundos al descanso en curso (mínimo 0).
 export function adjust(state, delta, now) {
   if (state.pausedLeft != null) return { ...state, pausedLeft: Math.max(0, state.pausedLeft + delta) };
   if (state.endsAt == null) return state;

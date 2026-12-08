@@ -1,6 +1,5 @@
-// Avisos al terminar un tiempo.
-// En el APK: notificación local de Android (suena aunque la pantalla esté apagada).
-// En el navegador: Notification + vibración + tono, solo mientras la página esté viva.
+// En el APK la notificación local suena con la pantalla apagada.
+// En el navegador solo funciona mientras la pestaña siga viva.
 const LN = globalThis.Capacitor?.Plugins?.LocalNotifications;
 const ID = 1;
 let webTimer = null;

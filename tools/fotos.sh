@@ -1,6 +1,5 @@
 #!/bin/sh
-# Baja las 2 fotos de cada ejercicio de www/js/data.js desde free-exercise-db (Unlicense)
-# y las guarda como WebP de 480 px en www/assets/ej/. Uso: sh tools/fotos.sh
+# Baja las fotos de cada ejercicio de data.js y las pasa a webp de 480 px.
 set -eu
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d); mkdir -p www/assets/ej

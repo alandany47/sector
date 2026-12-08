@@ -14,7 +14,6 @@ const store = {
 };
 const icon = name => `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-${name}"/></svg>`;
 
-// ---------- Catálogo ----------
 const filtros = { zona: '', equipo: '', nivel: '' };
 
 function chips(key, opts) {
@@ -55,7 +54,6 @@ function viewEjercicio(id) {
     <p class="fine">${AVISO}</p>`;
 }
 
-// ---------- Entrenar ----------
 function viewEntrenar() {
   const tip = TIPS[new Date().getDate() % TIPS.length];
   const ses = store.get('sector.sesion', null);
@@ -92,7 +90,6 @@ function viewRutina(id) {
   };
 }
 
-// ---------- Sesión en curso ----------
 let tick = null, lastLeft = null;
 
 function sessionCtx() {
@@ -205,7 +202,6 @@ function onTick() {
   if (left === 0) { N.ring('Listo', ''); act(T.next); }
 }
 
-// ---------- Historial ----------
 function viewHistorial() {
   const hist = store.get('sector.historial', []);
   const dfmt = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -217,7 +213,6 @@ function viewHistorial() {
     <p class="fine">Se guarda solo en este teléfono. Si desinstalas la app, se borra.</p>`;
 }
 
-// ---------- Rutas ----------
 function go(h) { location.hash = h; }
 let lastHash = null;
 function route() {
@@ -225,13 +220,13 @@ function route() {
   if (v !== 'sesion') { clearInterval(tick); document.body.classList.remove('in-session'); }
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'rutina' || v === 'sesion' ? 'entrenar' : v === 'ejercicio' ? 'ejercicios' : v || 'entrenar') ? 'page' : 'false'));
   ({ ejercicios: viewCatalogo, ejercicio: () => viewEjercicio(arg), historial: viewHistorial, rutina: () => viewRutina(arg), sesion: viewSesion }[v] || viewEntrenar)();
-  // Pantalla nueva: arriba. La sesión se vuelve a pintar sola y no debe saltar.
+  // la sesión se repinta cada segundo; solo subir si cambió la pantalla
   if (location.hash !== lastHash) scrollTo(0, 0);
   lastHash = location.hash;
 }
 history.scrollRestoration = 'manual';
 addEventListener('hashchange', route);
-// Al volver a la app, el reloj se pone al día con la hora real.
+// el reloj se pausa en segundo plano; al volver se recalcula con la hora real
 document.addEventListener('visibilitychange', () => { if (!document.hidden && location.hash === '#sesion') viewSesion(); });
 N.setupChannel();
 route();

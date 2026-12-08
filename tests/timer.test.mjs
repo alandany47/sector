@@ -42,7 +42,6 @@ assert.ok(isFinished(s, steps));
 assert.equal(s.done, 3);
 assert.equal(s.finishedAt, 260_000);
 
-// Las rutinas reales solo usan ejercicios que existen.
 for (const r of ROUTINES) assert.ok(buildSteps(r, EXERCISES).length > 0, r.id);
 assert.equal(new Set(ROUTINES.map(r => r.id)).size, ROUTINES.length, 'ids de rutina repetidos');
 for (const r of ROUTINES) assert.ok(r.consejo, `falta consejo en ${r.id}`);

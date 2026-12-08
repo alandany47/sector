@@ -2,8 +2,7 @@ node_modules/
 /android/
 .DS_Store
 *.log
-.impeccable/
 *.p12
 *.jks
 *.keystore
-.claude/
+PRODUCT.md

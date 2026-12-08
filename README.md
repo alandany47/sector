@@ -1,8 +1,8 @@
 # SECTOR
 
-App de entrenamiento **libre y gratuita** para Android: ejercicios con fotos, rutinas listas y temporizador de series y descansos que te avisa aunque la pantalla esté apagada.
+Una app de entrenamiento para Android que hice porque quería algo simple: elegir una rutina, que me cuente series y descansos y que me avise cuando se acaba el descanso aunque tenga el teléfono bloqueado.
 
-**Sin anuncios. Sin cuentas. Sin planes de pago. Funciona sin internet.** Tus datos se quedan en tu teléfono.
+No tiene anuncios ni cuentas, no cobra nada y funciona sin internet. Todo se guarda en el teléfono.
 
 <p>
   <img src="docs/rutina.jpg" width="240" alt="Rutina Casa sin equipo">
@@ -10,36 +10,23 @@ App de entrenamiento **libre y gratuita** para Android: ejercicios con fotos, ru
   <img src="docs/ejercicios.jpg" width="240" alt="Catálogo filtrado por piernas">
 </p>
 
-## Qué trae
+Trae 44 ejercicios con fotos (filtrables por zona, equipo y nivel), cuatro rutinas (Primer día, Casa sin equipo, Movilidad y Gimnasio), temporizador con pausa y ±15 s, e historial.
 
-- **Ejercicios:** 44, con dos fotos cada uno. Filtra por zona del cuerpo, equipo y nivel.
-- **Rutinas listas:** Primer día, Casa sin equipo, Movilidad y Gimnasio, cada una con un consejo corto.
-- **Temporizador:** cuenta series y descansos, con ±15 s y pausa. Al terminar el descanso suena un aviso.
-- **Historial:** cada entrenamiento terminado se guarda en el teléfono.
-- **Consejos:** cortos y generales.
+Los consejos de la app son generales; no sustituyen a un médico, fisioterapeuta o entrenador.
 
-> Información general de entrenamiento. No sustituye la orientación de un médico, fisioterapeuta o entrenador.
+## Instalar
 
-## Instalar en Android
-
-1. Abre la sección **Releases** de este repositorio desde tu teléfono y descarga `SECTOR.apk`.
-2. Ábrelo. Android te pedirá permitir instalar apps de esta fuente: acéptalo solo para tu navegador.
-3. Abre SECTOR y, al empezar tu primera rutina, permite las notificaciones.
+Descarga `SECTOR.apk` desde Releases en el teléfono y ábrelo. Android va a pedir permiso para instalar desde el navegador. Al empezar la primera rutina, acepta las notificaciones; sin eso no suena el aviso.
 
 ## Desarrollo
 
-No necesitas instalar Android Studio: GitHub Actions arma el APK en cada cambio (`.github/workflows/apk.yml`).
-
 ```bash
-npm test        # prueba del temporizador
-npm start       # abre la app en http://localhost:4180
+npm test     # prueba del temporizador
+npm start    # http://localhost:4180
 ```
 
-- `www/` es la app (HTML, CSS y JavaScript sin dependencias).
-- `www/js/timer.js` tiene la lógica del temporizador; `tests/timer.test.mjs` la prueba.
-- `www/js/data.js` tiene ejercicios, rutinas y consejos. Para añadir un ejercicio, agrégalo ahí y corre `sh tools/fotos.sh`.
-- `tools/android.sh` arma el proyecto Android con Capacitor.
+La app está en `www/` (HTML, CSS y JS, sin framework). Los ejercicios y rutinas están en `www/js/data.js`; si agregas uno, `sh tools/fotos.sh` baja sus fotos. El APK lo arma GitHub Actions con Capacitor (`tools/android.sh`), así que no hace falta Android Studio.
 
 ## Licencia
 
-Código bajo licencia [MIT](LICENSE). Fotos y fuentes de terceros: ver [CREDITOS.md](CREDITOS.md).
+MIT. Las fotos y la fuente son de terceros: ver [CREDITOS.md](CREDITOS.md).

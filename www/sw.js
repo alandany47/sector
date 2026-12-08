@@ -1,4 +1,4 @@
-// Guarda la app completa para usarla sin internet. Con internet siempre pide la versión nueva.
+// red primero, caché si no hay internet
 const CACHE = 'sector-v2';
 self.addEventListener('install', e => e.waitUntil((async () => {
   const files = await (await fetch('files.json')).json();
@@ -12,7 +12,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const local = new URL(e.request.url).origin === location.origin;
-  // no-cache: revalida con el servidor para no servir CSS/JS viejos de la caché HTTP.
+  // sin no-cache el navegador sirve CSS/JS viejos de su caché HTTP
   e.respondWith(fetch(e.request, local ? { cache: 'no-cache' } : undefined).then(r => {
     if (r.ok && local) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
