@@ -62,9 +62,24 @@ export const NIVELES = { 1: 'Principiante', 2: 'Intermedio', 3: 'Avanzado' };
 // Rutinas: [id, series, reps o segundos, descanso en segundos]
 const paso = (id, series, cantidad, descanso) => ({ id, series, cantidad, descanso });
 export const ROUTINES = [
-  { id: 'casa', nombre: 'Casa sin equipo', zona: 'cuerpo completo', minutos: 25, pasos: [
+  { id: 'principiante', nombre: 'Primer día', zona: 'cuerpo completo, suave', minutos: 15,
+    consejo: 'Si es tu primera vez, termina con energía de sobra. Repite esta rutina 2 o 3 veces por semana antes de pasar a otra.', pasos: [
+    paso('Incline_Push-Up', 2, 8, 60), paso('Bodyweight_Squat', 2, 10, 60), paso('Butt_Lift_Bridge', 2, 10, 45),
+    paso('Dead_Bug', 2, 8, 45), paso('Side_Bridge', 2, 20, 45), paso('Cat_Stretch', 1, 40, 30) ] },
+  { id: 'casa', nombre: 'Casa sin equipo', zona: 'cuerpo completo', minutos: 25,
+    consejo: 'Si las lagartijas cuestan mucho, apoya las rodillas o usa una mesa firme. Si sobran fuerzas, baja más lento.', pasos: [
     paso('Bodyweight_Squat', 3, 12, 60), paso('Pushups', 3, 8, 60), paso('Butt_Lift_Bridge', 3, 12, 45),
     paso('Superman', 3, 10, 45), paso('Plank', 3, 30, 45), paso('Mountain_Climbers', 2, 30, 60) ] },
+  { id: 'movilidad', nombre: 'Movilidad', zona: 'espalda, cadera y hombros', minutos: 12,
+    consejo: 'Estira hasta sentir tensión, nunca dolor. Respira lento y no rebotes. Sirve también para días de descanso.', pasos: [
+    paso('Cat_Stretch', 2, 40, 15), paso('Childs_Pose', 2, 40, 15), paso('Kneeling_Hip_Flexor', 2, 40, 15),
+    paso('Hamstring_Stretch', 2, 40, 15), paso('Inchworm', 2, 6, 30), paso('Worlds_Greatest_Stretch', 2, 6, 30),
+    paso('Arm_Circles', 2, 30, 15) ] },
+  { id: 'gimnasio', nombre: 'Gimnasio', zona: 'cuerpo completo con máquinas', minutos: 45,
+    consejo: 'Elige un peso con el que terminarías 2 repeticiones más. Si no conoces una máquina, pide al personal que te la ajuste.', pasos: [
+    paso('Leg_Press', 3, 12, 90), paso('Wide-Grip_Lat_Pulldown', 3, 10, 90), paso('Dumbbell_Bench_Press', 3, 10, 90),
+    paso('Seated_Cable_Rows', 3, 12, 75), paso('Romanian_Deadlift', 3, 10, 90), paso('Face_Pull', 2, 15, 60),
+    paso('Plank', 3, 30, 45) ] },
 ];
 
 export const TIPS = [

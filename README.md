@@ -13,7 +13,7 @@ App de entrenamiento **libre y gratuita** para Android: ejercicios con fotos, ru
 ## Qué trae
 
 - **Ejercicios:** 44, con dos fotos cada uno. Filtra por zona del cuerpo, equipo y nivel.
-- **Rutinas listas:** Casa sin equipo (más en camino: gimnasio, movilidad y principiante).
+- **Rutinas listas:** Primer día, Casa sin equipo, Movilidad y Gimnasio, cada una con un consejo corto.
 - **Temporizador:** cuenta series y descansos, con ±15 s y pausa. Al terminar el descanso suena un aviso.
 - **Historial:** cada entrenamiento terminado se guarda en el teléfono.
 - **Consejos:** cortos y generales.
