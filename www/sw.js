@@ -1,4 +1,4 @@
-// Guarda la app completa para usarla sin internet. Cambia CACHE al publicar cambios.
+// Guarda la app completa para usarla sin internet. Con internet siempre pide la versión nueva.
 const CACHE = 'sector-v1';
 self.addEventListener('install', e => e.waitUntil((async () => {
   const files = await (await fetch('files.json')).json();
@@ -11,5 +11,8 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 })()));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request)));
+  e.respondWith(fetch(e.request).then(r => {
+    if (r.ok && new URL(e.request.url).origin === location.origin) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });

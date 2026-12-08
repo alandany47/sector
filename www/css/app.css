@@ -3,9 +3,9 @@
 :root {
   color-scheme: light;
   /* Piso de duela clara y líneas de cancha pintadas */
-  --floor: #EEE8DD;
-  --board: #F6F2EA;
-  --line: #D3C9B8;
+  --floor: #E5EAE4;
+  --board: #F2F4F0;
+  --line: #C5CFC6;
   --ink: #2C2F35;
   --ink-2: #565A62;
   --focus: #4A6FA5;
