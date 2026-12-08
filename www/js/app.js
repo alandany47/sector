@@ -1,4 +1,4 @@
-import { EXERCISES, ROUTINES, ZONAS, EQUIPOS, NIVELES, TIPS, AVISO } from './data.js';
+import { EXERCISES, ROUTINES, ZONAS, EQUIPOS, NIVELES, TIPS, AVISO, alternativas, ejemploUrl } from './data.js';
 import * as T from './timer.js';
 import * as N from './notify.js';
 
@@ -13,6 +13,12 @@ const store = {
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
 const icon = name => `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-${name}"/></svg>`;
+
+const cambiosDe = rid => store.get('sector.cambios', {})[rid] ?? {};
+const efectiva = r => T.applySwaps(r, cambiosDe(r.id), EXERCISES);
+const exRow = (x, cosas = '') => `
+  <img src="${img(x.id)}" alt="" loading="lazy" width="96" height="64">
+  <span><strong>${esc(x.nombre)}</strong><small>${ZONAS[x.zona]} · ${EQUIPOS[x.equipo]} · ${NIVELES[x.nivel]}</small>${cosas}</span>`;
 
 const filtros = { zona: '', equipo: '', nivel: '' };
 
@@ -33,10 +39,7 @@ function viewCatalogo() {
     </section>
     <p class="count">${list.length} ${list.length === 1 ? 'ejercicio' : 'ejercicios'}</p>
     ${list.length ? `<ul class="exlist">${list.map(x => `
-      <li><a href="#ejercicio/${x.id}" class="exrow" style="--z:var(--z-${x.zona})">
-        <img src="${img(x.id)}" alt="" loading="lazy" width="96" height="64">
-        <span><strong>${esc(x.nombre)}</strong><small>${ZONAS[x.zona]} · ${EQUIPOS[x.equipo]} · ${NIVELES[x.nivel]}</small></span>
-      </a></li>`).join('')}</ul>`
+      <li><a href="#ejercicio/${x.id}" class="exrow" style="--z:var(--z-${x.zona})">${exRow(x)}</a></li>`).join('')}</ul>`
       : `<p class="empty">Ningún ejercicio cumple esos filtros. <button class="link" id="reset">Quitar filtros</button></p>`}`;
   main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filtros[b.dataset.f] = b.dataset.v; viewCatalogo(); });
   $('#reset')?.addEventListener('click', () => { Object.keys(filtros).forEach(k => filtros[k] = ''); viewCatalogo(); });
@@ -51,7 +54,12 @@ function viewEjercicio(id) {
     <p class="meta" style="--z:var(--z-${x.zona})"><span class="dot"></span>${ZONAS[x.zona]} · ${EQUIPOS[x.equipo]} · ${NIVELES[x.nivel]}</p>
     <div class="photos"><img src="${img(x.id, 0)}" alt="${esc(x.nombre)}: posición inicial"><img src="${img(x.id, 1)}" alt="${esc(x.nombre)}: posición final"></div>
     <p class="tip">${esc(x.tip)}</p>
-    <p class="fine">${AVISO}</p>`;
+    <a class="ext" href="${ejemploUrl(x)}" target="_blank" rel="noopener noreferrer">Ver ejemplos en YouTube<span aria-hidden="true">↗</span></a>
+    <p class="fine">Abre fuera de la app y necesita internet.</p>
+    <h2 class="label">Otras formas de hacerlo</h2>
+    <ul class="exlist">${alternativas(x.id).map(id => byId[id]).map(a => `
+      <li><a href="#ejercicio/${a.id}" class="exrow" style="--z:var(--z-${a.zona})">${exRow(a, a.nivel < x.nivel ? '<em class="tag">Más fácil</em>' : '')}</a></li>`).join('')}</ul>
+    <p class="fine">Fotos: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">free-exercise-db</a>. ${AVISO}</p>`;
 }
 
 function viewEntrenar() {
@@ -69,8 +77,9 @@ function viewEntrenar() {
 }
 
 function viewRutina(id) {
-  const r = ROUTINES.find(x => x.id === id);
-  if (!r) return go('entrenar');
+  const base = ROUTINES.find(x => x.id === id);
+  if (!base) return go('entrenar');
+  const r = efectiva(base);
   main.innerHTML = `
     <a href="#entrenar" class="back">${icon('back')}Entrenar</a>
     <h1>${esc(r.nombre)}</h1>
@@ -78,14 +87,15 @@ function viewRutina(id) {
     <ol class="route">${r.pasos.map((p, k) => {
       const x = byId[p.id], ultimo = k === r.pasos.length - 1;
       return `<li style="--z:var(--z-${x.zona})"><a href="#ejercicio/${x.id}">
-        <strong>${esc(x.nombre)}</strong>
-        <small>${p.series} × ${p.cantidad}${x.segundos ? ' s' : ' reps'}${ultimo && p.series === 1 ? '' : ` · descanso ${p.descanso} s`}</small></a></li>`;
+        <strong>${esc(x.nombre)}</strong>${p.original ? `<small class="was">en lugar de ${esc(byId[p.original].nombre)}</small>` : ''}
+        <small>${p.series} × ${p.cantidad}${x.segundos ? ' s' : ' reps'}${ultimo && p.series === 1 ? '' : ` · descanso ${p.descanso} s`}</small></a>
+        <a class="swap" href="#cambiar/${r.id}/${k}" aria-label="Cambiar ${esc(x.nombre)}">Cambiar</a></li>`;
     }).join('')}</ol>
     ${r.consejo ? `<aside class="advice"><p>${esc(r.consejo)}</p><p class="fine">${AVISO}</p></aside>` : ''}
     <button class="primary" id="go">${icon('play')}Empezar</button>`;
   $('#go').onclick = async () => {
     await N.askPermission();
-    store.set('sector.sesion', { rutina: r.id, ...T.start(T.buildSteps(r, EXERCISES), Date.now()) });
+    store.set('sector.sesion', { rutina: r.id, ...T.start(T.buildSteps(efectiva(base), EXERCISES), Date.now()) });
     go('sesion');
   };
 }
@@ -95,7 +105,7 @@ let tick = null, lastLeft = null;
 function sessionCtx() {
   const ses = store.get('sector.sesion', null);
   const r = ses && ROUTINES.find(x => x.id === ses.rutina);
-  return r ? { ses, r, steps: T.buildSteps(r, EXERCISES) } : null;
+  return r ? { ses, r, steps: T.buildSteps(efectiva(r), EXERCISES) } : null;
 }
 
 function save(ses, steps) {
@@ -172,8 +182,11 @@ function viewSesion() {
         : st.segundos ? `<button class="primary" id="timed">${icon('play')}Empezar ${st.cantidad} s</button>`
         : `<button class="primary" id="ok">${icon('check')}Serie hecha</button>`}
       </div>
-      <button class="link skip" id="skip">${rest ? 'Saltar descanso' : 'Saltar serie'}</button>
-      <img class="s-photo" src="${img(ex.id, 0)}" alt="" width="480" height="322">
+      <p class="s-links">
+        <button class="link" id="skip">${rest ? 'Saltar descanso' : 'Saltar serie'}</button>
+        ${rest || !ses.endsAt ? `<a class="link" href="#cambiar/${r.id}/${rest ? steps[ses.i + 1].paso : st.paso}">Cambiar ejercicio</a>` : ''}
+      </p>
+      <div class="s-photos"><img src="${img(ex.id, 0)}" alt="" width="480" height="322"><img src="${img(ex.id, 1)}" alt="" width="480" height="322"></div>
     </div>`;
   $('#ok')?.addEventListener('click', () => act(T.next));
   $('#timed')?.addEventListener('click', () => act(T.startTimed));
@@ -202,6 +215,32 @@ function onTick() {
   if (left === 0) { N.ring('Listo', ''); act(T.next); }
 }
 
+function viewCambiar(rid, k) {
+  const base = ROUTINES.find(x => x.id === rid);
+  const p = base && efectiva(base).pasos[k];
+  if (!p) return go('entrenar');
+  const actual = byId[p.id], original = byId[p.original ?? p.id];
+  const volver = () => go(store.get('sector.sesion', null)?.rutina === rid ? 'sesion' : `rutina/${rid}`);
+  const opciones = [original, ...alternativas(original.id).map(id => byId[id])].filter(x => x.id !== actual.id);
+  main.innerHTML = `
+    <button class="back link" id="back">${icon('back')}Volver</button>
+    <h1>Cambiar ejercicio</h1>
+    <p class="meta">En lugar de ${esc(actual.nombre)} · mismas series y descanso</p>
+    <ul class="exlist">${opciones.map(a => `
+      <li><button class="exrow" data-id="${a.id}" style="--z:var(--z-${a.zona})">${exRow(a,
+        a.id === original.id ? '<em class="tag">Original</em>' : a.nivel < original.nivel ? '<em class="tag">Más fácil</em>' : '')}</button></li>`).join('')}</ul>`;
+  $('#back').onclick = volver;
+  main.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+    const todos = store.get('sector.cambios', {});
+    const mios = { ...(todos[rid] ?? {}) };
+    if (b.dataset.id === base.pasos[k].id) delete mios[k]; else mios[k] = b.dataset.id;
+    store.set('sector.cambios', { ...todos, [rid]: mios });
+    const c = sessionCtx();
+    if (c && c.r.id === rid) save(c.ses, c.steps); // el aviso pendiente ya nombra el ejercicio nuevo
+    volver();
+  });
+}
+
 function viewHistorial() {
   const hist = store.get('sector.historial', []);
   const dfmt = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -216,10 +255,10 @@ function viewHistorial() {
 function go(h) { location.hash = h; }
 let lastHash = null;
 function route() {
-  const [v, arg] = location.hash.slice(1).split('/');
+  const [v, arg, arg2] = location.hash.slice(1).split('/');
   if (v !== 'sesion') { clearInterval(tick); document.body.classList.remove('in-session'); }
-  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'rutina' || v === 'sesion' ? 'entrenar' : v === 'ejercicio' ? 'ejercicios' : v || 'entrenar') ? 'page' : 'false'));
-  ({ ejercicios: viewCatalogo, ejercicio: () => viewEjercicio(arg), historial: viewHistorial, rutina: () => viewRutina(arg), sesion: viewSesion }[v] || viewEntrenar)();
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'rutina' || v === 'sesion' || v === 'cambiar' ? 'entrenar' : v === 'ejercicio' ? 'ejercicios' : v || 'entrenar') ? 'page' : 'false'));
+  ({ ejercicios: viewCatalogo, ejercicio: () => viewEjercicio(arg), historial: viewHistorial, rutina: () => viewRutina(arg), cambiar: () => viewCambiar(arg, +arg2), sesion: viewSesion }[v] || viewEntrenar)();
   // la sesión se repinta cada segundo; solo subir si cambió la pantalla
   if (location.hash !== lastHash) scrollTo(0, 0);
   lastHash = location.hash;

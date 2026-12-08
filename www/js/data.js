@@ -21,6 +21,8 @@ export const EXERCISES = [
   e('Dead_Bug', 'Bicho muerto', 'abdomen', 'ninguno', 1, 'Espalda baja pegada al piso todo el tiempo.'),
   e('Cross-Body_Crunch', 'Abdominal cruzado', 'abdomen', 'ninguno', 1, 'Lleva el codo hacia la rodilla contraria, sin jalar la cabeza.'),
   e('Mountain_Climbers', 'Escaladores', 'cardio', 'ninguno', 1, 'Manos bajo los hombros; ritmo que puedas sostener.', { segundos: true }),
+  e('Glute_Kickback', 'Patada de glúteo', 'gluteo', 'ninguno', 1, 'En cuatro apoyos; empuja el talón hacia el techo sin arquear la espalda.'),
+  e('Inverted_Row', 'Remo invertido', 'espalda', 'ninguno', 1, 'Bajo una barra baja o una mesa firme; cuerpo recto y pecho hacia la barra.'),
   // Movilidad
   e('Cat_Stretch', 'Gato-vaca', 'movilidad', 'ninguno', 1, 'Alterna redondear y arquear la espalda con la respiración.', { segundos: true }),
   e('Childs_Pose', 'Postura del niño', 'movilidad', 'ninguno', 1, 'Glúteos hacia los talones; respira lento.', { segundos: true }),
@@ -29,6 +31,7 @@ export const EXERCISES = [
   e('Inchworm', 'Gusano', 'movilidad', 'ninguno', 1, 'Camina con las manos hasta plancha y regresa.'),
   e('Worlds_Greatest_Stretch', 'Estiramiento completo en zancada', 'movilidad', 'ninguno', 2, 'Zancada, codo al piso y gira el pecho hacia arriba.'),
   e('Arm_Circles', 'Círculos de brazos', 'movilidad', 'ninguno', 1, 'Círculos pequeños que crecen poco a poco.', { segundos: true }),
+  e('Shoulder_Stretch', 'Estiramiento de hombro', 'movilidad', 'ninguno', 1, 'Cruza el brazo frente al pecho y sostenlo sin subir el hombro.', { segundos: true }),
   // Mancuernas / kettlebell / liga
   e('Goblet_Squat', 'Sentadilla goblet', 'piernas', 'kettlebell', 1, 'Pesa pegada al pecho; codos entre las rodillas.'),
   e('Dumbbell_Lunges', 'Zancadas con mancuernas', 'piernas', 'mancuernas', 1, 'Pasos firmes; el torso no se inclina.'),
@@ -40,6 +43,11 @@ export const EXERCISES = [
   e('Dumbbell_Bicep_Curl', 'Curl de bíceps', 'brazos', 'mancuernas', 1, 'Codos fijos a los lados, sin impulso.'),
   e('Hammer_Curls', 'Curl martillo', 'brazos', 'mancuernas', 1, 'Palmas viéndose entre sí.'),
   e('Lateral_Raise_-_With_Bands', 'Elevación lateral con liga', 'hombros', 'liga', 1, 'Controla la bajada; la liga no debe jalarte.'),
+  e('Incline_Dumbbell_Press', 'Press inclinado con mancuernas', 'pecho', 'mancuernas', 1, 'Banco a 30–45°; baja las pesas a los lados del pecho alto.'),
+  e('One-Arm_Dumbbell_Row', 'Remo a una mano', 'espalda', 'mancuernas', 1, 'Mano y rodilla en el banco; jala la pesa hacia la cadera.'),
+  e('Shoulder_Press_-_With_Bands', 'Press de hombro con liga', 'hombros', 'liga', 1, 'Pisa la liga y empuja hacia arriba sin arquear la espalda.'),
+  e('Band_Pull_Apart', 'Separación con liga', 'hombros', 'liga', 1, 'Brazos estirados al frente; abre hasta que la liga toque el pecho.'),
+  e('Band_Assisted_Pull-Up', 'Dominada asistida con liga', 'espalda', 'liga', 1, 'La liga te ayuda abajo; sube y baja con control.'),
   // Gimnasio
   e('Barbell_Squat', 'Sentadilla con barra', 'piernas', 'barra', 2, 'Barra sobre la espalda alta; rodillas en la línea de los pies.'),
   e('Leg_Press', 'Prensa de piernas', 'piernas', 'maquina', 1, 'Espalda baja pegada; no bloquees las rodillas.'),
@@ -52,7 +60,52 @@ export const EXERCISES = [
   e('Face_Pull', 'Face pull', 'hombros', 'polea', 2, 'Cuerda hacia la cara; abre los codos.'),
   e('Triceps_Pushdown', 'Extensión de tríceps en polea', 'brazos', 'polea', 1, 'Codos pegados al cuerpo; extiende completo.'),
   e('Cable_Crunch', 'Abdominal en polea', 'abdomen', 'polea', 1, 'Enrolla el torso; la cadera no se mueve.'),
+  e('Smith_Machine_Squat', 'Sentadilla en Smith', 'piernas', 'maquina', 1, 'Pies un poco delante de la barra; baja mientras la espalda siga recta.'),
+  e('Hack_Squat', 'Sentadilla hack', 'piernas', 'maquina', 1, 'Espalda pegada al respaldo; rodillas en la línea de los pies.'),
+  e('Seated_Leg_Curl', 'Curl femoral sentado', 'piernas', 'maquina', 1, 'Rodillo sobre los tobillos; regresa lento.'),
+  e('Standing_Calf_Raises', 'Pantorrilla de pie', 'piernas', 'maquina', 1, 'Sube en puntas, pausa arriba y baja hasta estirar.'),
+  e('Seated_Calf_Raise', 'Pantorrilla sentado', 'piernas', 'maquina', 1, 'Rodillas bajo el soporte; recorrido completo.'),
+  e('Barbell_Hip_Thrust', 'Hip thrust con barra', 'gluteo', 'barra', 2, 'Espalda alta en el banco; mentón al pecho y aprieta arriba.'),
+  e('Thigh_Abductor', 'Abductores en máquina', 'gluteo', 'maquina', 1, 'Abre despacio y regresa sin soltar el peso.'),
+  e('Leverage_Chest_Press', 'Press de pecho en máquina', 'pecho', 'maquina', 1, 'Agarres a la altura del pecho; empuja sin bloquear los codos.'),
+  e('Butterfly', 'Aperturas en máquina', 'pecho', 'maquina', 1, 'Codos un poco doblados; junta las manos sin chocarlas.'),
+  e('Close-Grip_Front_Lat_Pulldown', 'Jalón con agarre cerrado', 'espalda', 'polea', 1, 'Pecho arriba; lleva la barra hacia la clavícula.'),
+  e('Hyperextensions_Back_Extensions', 'Hiperextensiones', 'espalda', 'maquina', 1, 'Sube hasta alinear el cuerpo, no más.'),
+  e('Leverage_Shoulder_Press', 'Press de hombro en máquina', 'hombros', 'maquina', 1, 'Espalda pegada al respaldo; empuja sin arquearte.'),
+  e('Reverse_Machine_Flyes', 'Aperturas inversas en máquina', 'hombros', 'maquina', 1, 'Abre los brazos hacia atrás con los hombros abajo.'),
+  e('Machine_Bicep_Curl', 'Curl de bíceps en máquina', 'brazos', 'maquina', 1, 'Codos apoyados; sube y baja sin despegar los brazos.'),
+  e('Dip_Machine', 'Fondos en máquina', 'brazos', 'maquina', 1, 'Codos hacia atrás; extiende completo sin encoger los hombros.'),
+  e('Ab_Crunch_Machine', 'Abdominal en máquina', 'abdomen', 'maquina', 2, 'Enrolla el torso; el peso lo mueve el abdomen, no los brazos.'),
 ];
+
+// Ejercicios que se pueden cambiar entre sí: mismo movimiento con otro equipo o dificultad.
+export const PATRONES = {
+  sentadilla: ['Bodyweight_Squat', 'Goblet_Squat', 'Smith_Machine_Squat', 'Leg_Press', 'Hack_Squat', 'Barbell_Squat'],
+  zancada: ['Bodyweight_Walking_Lunge', 'Step-up_with_Knee_Raise', 'Dumbbell_Lunges', 'Leg_Extensions'],
+  femoral: ['Lying_Leg_Curls', 'Seated_Leg_Curl', 'Romanian_Deadlift'],
+  pantorrilla: ['Standing_Calf_Raises', 'Seated_Calf_Raise'],
+  gluteo: ['Butt_Lift_Bridge', 'Glute_Kickback', 'Single_Leg_Glute_Bridge', 'Thigh_Abductor', 'Barbell_Hip_Thrust', 'One-Arm_Kettlebell_Swings'],
+  empuje: ['Incline_Push-Up', 'Pushups', 'Leverage_Chest_Press', 'Butterfly', 'Dumbbell_Bench_Press', 'Incline_Dumbbell_Press', 'Barbell_Bench_Press_-_Medium_Grip'],
+  jalon: ['Band_Assisted_Pull-Up', 'Wide-Grip_Lat_Pulldown', 'Close-Grip_Front_Lat_Pulldown', 'Chin-Up', 'Pullups'],
+  remo: ['Inverted_Row', 'Seated_Cable_Rows', 'One-Arm_Dumbbell_Row', 'Bent_Over_Two-Dumbbell_Row'],
+  lumbar: ['Superman', 'Hyperextensions_Back_Extensions'],
+  pressHombro: ['Shoulder_Press_-_With_Bands', 'Leverage_Shoulder_Press', 'Dumbbell_Shoulder_Press'],
+  lateral: ['Lateral_Raise_-_With_Bands', 'Side_Lateral_Raise'],
+  posterior: ['Band_Pull_Apart', 'Reverse_Machine_Flyes', 'Face_Pull'],
+  biceps: ['Machine_Bicep_Curl', 'Dumbbell_Bicep_Curl', 'Hammer_Curls'],
+  triceps: ['Bench_Dips', 'Dip_Machine', 'Triceps_Pushdown'],
+  plancha: ['Plank', 'Side_Bridge', 'Mountain_Climbers'],
+  abdominal: ['Dead_Bug', 'Cross-Body_Crunch', 'Cable_Crunch', 'Ab_Crunch_Machine'],
+  espaldaMov: ['Cat_Stretch', 'Childs_Pose'],
+  cadera: ['Kneeling_Hip_Flexor', 'Worlds_Greatest_Stretch'],
+  isquios: ['Hamstring_Stretch', 'Inchworm'],
+  hombroMov: ['Arm_Circles', 'Shoulder_Stretch'],
+};
+const patronDe = Object.fromEntries(Object.values(PATRONES).flatMap(ids => ids.map(id => [id, ids])));
+export const alternativas = id => (patronDe[id] ?? []).filter(x => x !== id);
+
+// Video de ejemplo: búsqueda en YouTube (abre fuera de la app y necesita internet).
+export const ejemploUrl = x => `https://www.youtube.com/results?search_query=${encodeURIComponent(x.nombre + ' ejercicio técnica')}`;
 
 export const ZONAS = { piernas: 'Piernas', gluteo: 'Glúteo', pecho: 'Pecho', espalda: 'Espalda', hombros: 'Hombros', brazos: 'Brazos', abdomen: 'Abdomen', movilidad: 'Movilidad', cardio: 'Cardio' };
 export const EQUIPOS = { ninguno: 'Sin equipo', mancuernas: 'Mancuernas', kettlebell: 'Kettlebell', liga: 'Liga', barra: 'Barra', maquina: 'Máquina', polea: 'Polea' };

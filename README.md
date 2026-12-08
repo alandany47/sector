@@ -10,7 +10,7 @@ No tiene anuncios ni cuentas, no cobra nada y funciona sin internet. Todo se gua
   <img src="docs/ejercicios.jpg" width="240" alt="Catálogo filtrado por piernas">
 </p>
 
-Trae 44 ejercicios con fotos (filtrables por zona, equipo y nivel), cuatro rutinas (Primer día, Casa sin equipo, Movilidad y Gimnasio), temporizador con pausa y ±15 s, e historial.
+Trae 68 ejercicios con fotos de inicio y final del movimiento (filtrables por zona, equipo y nivel), cuatro rutinas (Primer día, Casa sin equipo, Movilidad y Gimnasio), temporizador con pausa y ±15 s, e historial. Si un ejercicio no te gusta o no tienes la máquina, lo cambias por otro del mismo movimiento (en máquina, libre o más fácil), y cada uno tiene un enlace para buscar ejemplos en YouTube.
 
 Los consejos de la app son generales; no sustituyen a un médico, fisioterapeuta o entrenador.
 

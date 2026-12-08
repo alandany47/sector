@@ -7,12 +7,23 @@ export function buildSteps(routine, exercises) {
     const ex = byId[p.id];
     if (!ex) throw new Error(`Ejercicio desconocido: ${p.id}`);
     for (let s = 1; s <= p.series; s++) {
-      steps.push({ tipo: 'serie', id: p.id, serie: s, de: p.series, cantidad: p.cantidad, segundos: ex.segundos ? p.cantidad : null });
+      steps.push({ tipo: 'serie', paso: k, id: p.id, serie: s, de: p.series, cantidad: p.cantidad, segundos: ex.segundos ? p.cantidad : null });
       const ultimo = k === routine.pasos.length - 1 && s === p.series;
       if (!ultimo) steps.push({ tipo: 'descanso', segundos: p.descanso });
     }
   });
   return steps;
+}
+
+// cambios = { índice del paso: id nuevo }. Si cambia entre reps y segundos, usa una cantidad razonable.
+export function applySwaps(routine, cambios = {}, exercises) {
+  const byId = Object.fromEntries(exercises.map(x => [x.id, x]));
+  return { ...routine, pasos: routine.pasos.map((p, k) => {
+    const id = cambios[k];
+    if (!id || !byId[id] || id === p.id) return p;
+    const antes = !!byId[p.id]?.segundos, ahora = !!byId[id].segundos;
+    return { ...p, id, original: p.id, cantidad: antes === ahora ? p.cantidad : ahora ? 30 : 10 };
+  }) };
 }
 
 // solo números: se guarda tal cual en localStorage

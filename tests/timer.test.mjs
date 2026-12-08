@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { buildSteps, start, next, startTimed, remaining, pause, resume, adjust, isFinished, totalSeries } from '../www/js/timer.js';
-import { EXERCISES, ROUTINES } from '../www/js/data.js';
+import { buildSteps, start, next, startTimed, remaining, pause, resume, adjust, isFinished, totalSeries, applySwaps } from '../www/js/timer.js';
+import { EXERCISES, ROUTINES, PATRONES, alternativas } from '../www/js/data.js';
 
 const ex = [{ id: 'a' }, { id: 'p', segundos: true }];
 const routine = { pasos: [{ id: 'a', series: 2, cantidad: 10, descanso: 60 }, { id: 'p', series: 1, cantidad: 30, descanso: 45 }] };
@@ -46,5 +46,20 @@ for (const r of ROUTINES) assert.ok(buildSteps(r, EXERCISES).length > 0, r.id);
 assert.equal(new Set(ROUTINES.map(r => r.id)).size, ROUTINES.length, 'ids de rutina repetidos');
 for (const r of ROUTINES) assert.ok(r.consejo, `falta consejo en ${r.id}`);
 assert.throws(() => buildSteps({ pasos: [{ id: 'nope', series: 1 }] }, ex));
+
+// Cada ejercicio está en exactamente un grupo de alternativas, y todos los ids existen.
+const todos = Object.values(PATRONES).flat();
+assert.equal(new Set(todos).size, todos.length, 'ejercicio repetido en PATRONES');
+assert.deepEqual([...todos].sort(), EXERCISES.map(x => x.id).sort());
+assert.ok(EXERCISES.every(x => alternativas(x.id).length > 0));
+
+const casa = ROUTINES.find(r => r.id === 'casa');
+const cambiada = applySwaps(casa, { 1: 'Incline_Push-Up', 4: 'Dead_Bug' }, EXERCISES);
+assert.equal(cambiada.pasos[1].id, 'Incline_Push-Up');
+assert.equal(cambiada.pasos[1].cantidad, casa.pasos[1].cantidad);
+assert.equal(cambiada.pasos[4].cantidad, 10); // plancha (segundos) → reps
+assert.equal(cambiada.pasos[4].original, 'Plank');
+assert.equal(buildSteps(cambiada, EXERCISES).length, buildSteps(casa, EXERCISES).length);
+assert.equal(applySwaps(casa, { 0: 'nope' }, EXERCISES).pasos[0].id, 'Bodyweight_Squat');
 
 console.log('PASS: temporizador (pasos, descansos, pausa, ajuste, fin) y rutinas válidas.');

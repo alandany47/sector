@@ -95,7 +95,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Lista de ejercicios: cada fila lleva la línea de su zona */
 .exlist, .routines, .hist { list-style: none; margin: 0; padding: 0; }
 .exrow { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); min-height: 76px; }
-.exrow img { width: 96px; height: 64px; object-fit: cover; border-radius: 10px; filter: saturate(.55) contrast(.95); box-shadow: inset 0 -4px 0 var(--z); }
+.exrow img { width: 96px; height: 64px; object-fit: cover; border-radius: 10px; filter: saturate(.8); box-shadow: inset 0 -4px 0 var(--z); }
 .exrow strong { display: block; font-weight: 600; }
 .exrow > span { flex: 1; }
 .exrow::before { content: ''; align-self: stretch; width: 4px; border-radius: 2px; background: var(--z); order: -1; }
@@ -104,7 +104,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .meta { display: flex; align-items: center; gap: 8px; color: var(--ink-2); margin: -8px 0 18px; }
 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--z); }
 .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.photos img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r); filter: saturate(.6) contrast(.95); }
+.photos img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r); filter: saturate(.85); }
 .tip { font-size: 1.15rem; line-height: 1.45; margin: 18px 0 0; max-width: 34ch; }
 
 /* Entrenar */
@@ -119,7 +119,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .route::before { content: ''; position: absolute; left: 7px; top: 22px; bottom: 22px; width: 2px; background: var(--line); }
 .route li { position: relative; }
 .route li::before { content: ''; position: absolute; left: -26px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; border-radius: 50%; background: var(--floor); border: 3px solid var(--z); }
+.route li { display: flex; align-items: center; gap: 10px; }
 .route a { display: block; padding: 12px 0; min-height: 60px; }
+.route a:first-child { flex: 1; min-width: 0; }
+.route .was { display: block; color: var(--ink-2); font-size: .85rem; }
+.swap { flex: none; min-height: 44px !important; padding: 0 14px !important; display: inline-flex !important; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--board); font-size: .9rem; }
+.ext { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; margin-top: 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--board); font-weight: 600; }
+.ext + .fine { margin-top: 6px; }
+.tag { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: var(--floor); border: 1px solid var(--line); font: 600 .75rem/1.4 var(--display); font-style: normal; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+button.exrow { width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .route strong { font-weight: 600; }
 
 /* Sesión: el centro de la cancha */
@@ -141,8 +149,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .s-actions { display: flex; align-items: center; gap: 12px; margin-top: 22px; max-width: 100%; }
 .s-actions .primary { width: 200px; min-width: 0; flex: 0 1 auto; min-height: 64px; font-size: 1.35rem; white-space: nowrap; }
 .round { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--line); background: var(--board); font: 600 1.05rem/1 var(--display); font-variant-numeric: tabular-nums; transition: transform .2s var(--ease); }
-.skip { margin-top: 6px; }
-.s-photo { width: 100%; max-width: 360px; margin-top: auto; border-radius: var(--r) var(--r) 0 0; filter: saturate(.5) contrast(.95); opacity: .9; aspect-ratio: 3 / 2; object-fit: cover; }
+.s-links { display: flex; gap: 20px; justify-content: center; margin: 6px 0 0; }
+.s-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; max-width: 420px; margin-top: auto; padding-top: 14px; }
+.s-photos img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r) var(--r) 0 0; filter: saturate(.8); }
 
 /* Fin */
 .done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: 12vh; }
