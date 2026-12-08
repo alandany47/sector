@@ -4,6 +4,12 @@ App de entrenamiento **libre y gratuita** para Android: ejercicios con fotos, ru
 
 **Sin anuncios. Sin cuentas. Sin planes de pago. Funciona sin internet.** Tus datos se quedan en tu teléfono.
 
+<p>
+  <img src="docs/rutina.jpg" width="240" alt="Rutina Casa sin equipo">
+  <img src="docs/descanso.jpg" width="240" alt="Temporizador de descanso">
+  <img src="docs/ejercicios.jpg" width="240" alt="Catálogo filtrado por piernas">
+</p>
+
 ## Qué trae
 
 - **Ejercicios:** 44, con dos fotos cada uno. Filtra por zona del cuerpo, equipo y nivel.
