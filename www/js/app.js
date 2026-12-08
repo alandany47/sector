@@ -1,5 +1,6 @@
 import { EXERCISES, ROUTINES, ZONAS, EQUIPOS, NIVELES, TIPS, AVISO, alternativas, ejemploUrl } from './data.js';
 import * as T from './timer.js';
+import { armar, PREGUNTAS } from './plan.js';
 import * as N from './notify.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -14,6 +15,10 @@ const store = {
 };
 const icon = name => `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-${name}"/></svg>`;
 
+const perfil = () => store.get('sector.perfil', {});
+const rutinas = () => (perfil().enfoque ? [armar(perfil()), ...ROUTINES] : ROUTINES);
+// "Tu rutina" cambia con el perfil; la sesión guarda la que empezó para no romperse a la mitad.
+const baseDe = rid => { const s = store.get('sector.sesion', null); return (s?.rutina === rid && s.def) || rutinas().find(r => r.id === rid); };
 const cambiosDe = rid => store.get('sector.cambios', {})[rid] ?? {};
 const efectiva = r => T.applySwaps(r, cambiosDe(r.id), EXERCISES);
 const exRow = (x, cosas = '') => `
@@ -65,19 +70,22 @@ function viewEjercicio(id) {
 function viewEntrenar() {
   const tip = TIPS[new Date().getDate() % TIPS.length];
   const ses = store.get('sector.sesion', null);
+  const pf = perfil();
   main.innerHTML = `
-    <h1>Entrenar</h1>
-    ${ses ? `<a class="resume" href="#sesion">${icon('play')}<span><strong>Continuar ${esc(ROUTINES.find(r => r.id === ses.rutina)?.nombre ?? '')}</strong><small>Tienes un entrenamiento a medias</small></span></a>` : ''}
-    <ul class="routines">${ROUTINES.map(r => `
-      <li><a href="#rutina/${r.id}" class="routine">
+    <h1>${pf.nombre ? `Hola, ${esc(pf.nombre)}` : 'Entrenar'}</h1>
+    ${ses ? `<a class="resume" href="#sesion">${icon('play')}<span><strong>Continuar ${esc(baseDe(ses.rutina)?.nombre ?? '')}</strong><small>Tienes un entrenamiento a medias</small></span></a>` : ''}
+    ${!pf.enfoque && !pf.saltado ? `<a class="quizcard" href="#quiz"><strong>Arma tu rutina</strong><small>4 preguntas, menos de un minuto. Puedes cambiarlas cuando quieras.</small></a>` : ''}
+    <ul class="routines">${rutinas().map(r => `
+      <li><a href="#rutina/${r.id}" class="routine${r.id === 'tuya' ? ' mine' : ''}">
         <strong>${esc(r.nombre)}</strong>
         <small>${r.pasos.length} ejercicios · ~${r.minutos} min · ${esc(r.zona)}</small>
       </a></li>`).join('')}</ul>
+    ${pf.enfoque ? `<a class="link" href="#quiz">Cambiar mis respuestas</a>` : pf.saltado ? `<a class="link" href="#quiz">Armar mi rutina con 4 preguntas</a>` : ''}
     <aside class="advice"><h2 class="label">Consejo</h2><p>${esc(tip)}</p><p class="fine">${AVISO}</p></aside>`;
 }
 
 function viewRutina(id) {
-  const base = ROUTINES.find(x => x.id === id);
+  const base = baseDe(id);
   if (!base) return go('entrenar');
   const r = efectiva(base);
   main.innerHTML = `
@@ -95,7 +103,7 @@ function viewRutina(id) {
     <button class="primary" id="go">${icon('play')}Empezar</button>`;
   $('#go').onclick = async () => {
     await N.askPermission();
-    store.set('sector.sesion', { rutina: r.id, ...T.start(T.buildSteps(efectiva(base), EXERCISES), Date.now()) });
+    store.set('sector.sesion', { rutina: r.id, ...(r.id === 'tuya' ? { def: base } : {}), ...T.start(T.buildSteps(efectiva(base), EXERCISES), Date.now()) });
     go('sesion');
   };
 }
@@ -104,7 +112,7 @@ let tick = null, lastLeft = null;
 
 function sessionCtx() {
   const ses = store.get('sector.sesion', null);
-  const r = ses && ROUTINES.find(x => x.id === ses.rutina);
+  const r = ses && baseDe(ses.rutina);
   return r ? { ses, r, steps: T.buildSteps(efectiva(r), EXERCISES) } : null;
 }
 
@@ -216,7 +224,7 @@ function onTick() {
 }
 
 function viewCambiar(rid, k) {
-  const base = ROUTINES.find(x => x.id === rid);
+  const base = baseDe(rid);
   const p = base && efectiva(base).pasos[k];
   if (!p) return go('entrenar');
   const actual = byId[p.id], original = byId[p.original ?? p.id];
@@ -241,6 +249,71 @@ function viewCambiar(rid, k) {
   });
 }
 
+let qPaso = 0, qResp = {};
+function viewQuiz(reiniciar) {
+  if (reiniciar) { qPaso = 0; qResp = {}; }
+  const q = PREGUNTAS[qPaso];
+  const prev = qResp[q.key] ?? perfil()[q.key];
+  document.body.classList.add('in-session');
+  main.innerHTML = `
+    <header class="s-top">
+      <button class="back link" id="qback">${icon('back')}${qPaso ? 'Anterior' : 'Salir'}</button>
+      <span class="progress">${qPaso + 1} de ${PREGUNTAS.length}</span>
+    </header>
+    <div class="steps" aria-hidden="true">${PREGUNTAS.map((_, i) => `<span class="${i <= qPaso ? 'on' : ''}"></span>`).join('')}</div>
+    <h1 class="q">${q.titulo}</h1>
+    <div class="answers">${q.opciones.map(([v, l, d]) => `
+      <button class="answer" data-v="${v}" aria-pressed="${prev === v}"><strong>${l}</strong>${d ? `<small>${d}</small>` : ''}</button>`).join('')}</div>
+    <button class="link skipq" id="qskip">Saltar, prefiero elegir yo</button>`;
+  $('#qback').onclick = () => { if (qPaso) { qPaso--; viewQuiz(); } else go('entrenar'); };
+  $('#qskip').onclick = () => { store.set('sector.perfil', { ...perfil(), saltado: true }); go('entrenar'); };
+  main.querySelectorAll('.answer').forEach(b => b.onclick = () => {
+    qResp[q.key] = b.dataset.v;
+    if (++qPaso < PREGUNTAS.length) return viewQuiz();
+    guardarPerfil(qResp);
+    go('rutina/tuya');
+  });
+}
+
+function guardarPerfil(cambios) {
+  store.set('sector.perfil', { ...perfil(), ...cambios, saltado: false });
+  const todos = store.get('sector.cambios', {}); delete todos.tuya; store.set('sector.cambios', todos);
+}
+
+function viewPerfil() {
+  const pf = perfil(), hist = store.get('sector.historial', []);
+  const semana = hist.filter(h => Date.now() - new Date(h.fecha) < 7 * 864e5).length;
+  const tuya = pf.enfoque ? armar(pf) : null;
+  main.innerHTML = `
+    <h1>Perfil</h1>
+    <label class="label" for="nombre">Tu nombre (opcional)</label>
+    <input id="nombre" class="field" value="${esc(pf.nombre ?? '')}" maxlength="30" autocomplete="given-name" placeholder="Para saludarte">
+    <div class="stats">
+      <p><strong>${hist.length}</strong><small>entrenamientos</small></p>
+      <p><strong>${semana}</strong><small>en los últimos 7 días</small></p>
+    </div>
+    <h2 class="label">Preferencias</h2>
+    ${PREGUNTAS.map(q => `<p class="pref">${q.titulo}</p><div class="chips" role="group" aria-label="${q.titulo}">${q.opciones.map(([v, l]) =>
+      `<button class="chip" data-k="${q.key}" data-v="${v}" aria-pressed="${pf[q.key] === v}">${l}</button>`).join('')}</div>`).join('')}
+    ${tuya ? `<a class="routine mine" href="#rutina/tuya"><strong>Tu rutina</strong><small>${tuya.pasos.length} ejercicios · ~${tuya.minutos} min · ${esc(tuya.zona)}</small></a>`
+      : `<a class="primary" href="#quiz">Responder las 4 preguntas</a>`}
+    ${tuya ? `<a class="link" href="#quiz">Repetir las preguntas</a>` : ''}
+    <button class="link danger" id="borrar">Borrar mis datos de este teléfono</button>
+    <p class="fine">Todo se guarda solo en este teléfono. No hay cuenta ni nube.</p>`;
+  $('#nombre').onchange = e => store.set('sector.perfil', { ...perfil(), nombre: e.target.value.trim() });
+  main.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const actual = perfil();
+    // Las preferencias van juntas: si falta alguna, completa con lo más común.
+    guardarPerfil({ tiempo: '25', lugar: 'casa', nivel: '1', enfoque: 'todo', ...actual, [b.dataset.k]: b.dataset.v });
+    viewPerfil();
+  });
+  $('#borrar').onclick = () => {
+    if (!confirm('¿Borrar perfil, historial y cambios de ejercicios? No se puede deshacer.')) return;
+    ['sector.perfil', 'sector.historial', 'sector.cambios', 'sector.sesion'].forEach(k => localStorage.removeItem(k));
+    N.cancel(); viewPerfil();
+  };
+}
+
 function viewHistorial() {
   const hist = store.get('sector.historial', []);
   const dfmt = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -257,8 +330,8 @@ let lastHash = null;
 function route() {
   const [v, arg, arg2] = location.hash.slice(1).split('/');
   if (v !== 'sesion') { clearInterval(tick); document.body.classList.remove('in-session'); }
-  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'rutina' || v === 'sesion' || v === 'cambiar' ? 'entrenar' : v === 'ejercicio' ? 'ejercicios' : v || 'entrenar') ? 'page' : 'false'));
-  ({ ejercicios: viewCatalogo, ejercicio: () => viewEjercicio(arg), historial: viewHistorial, rutina: () => viewRutina(arg), cambiar: () => viewCambiar(arg, +arg2), sesion: viewSesion }[v] || viewEntrenar)();
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'rutina' || v === 'sesion' || v === 'cambiar' || v === 'quiz' ? 'entrenar' : v === 'ejercicio' ? 'ejercicios' : v || 'entrenar') ? 'page' : 'false'));
+  ({ ejercicios: viewCatalogo, ejercicio: () => viewEjercicio(arg), historial: viewHistorial, rutina: () => viewRutina(arg), cambiar: () => viewCambiar(arg, +arg2), quiz: () => viewQuiz(location.hash !== lastHash), perfil: viewPerfil, sesion: viewSesion }[v] || viewEntrenar)();
   // la sesión se repinta cada segundo; solo subir si cambió la pantalla
   if (location.hash !== lastHash) scrollTo(0, 0);
   lastHash = location.hash;

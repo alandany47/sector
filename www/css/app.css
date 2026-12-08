@@ -165,3 +165,29 @@ button.exrow { width: 100%; text-align: left; font: inherit; color: inherit; bac
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Quiz y perfil */
+.quizcard { display: block; padding: 18px 20px; margin-bottom: 14px; border-radius: var(--r); background: color-mix(in srgb, var(--z-piernas) 28%, var(--board)); border: 1px solid color-mix(in srgb, var(--z-piernas) 60%, var(--line)); }
+.quizcard strong { font: 600 1.45rem/1.1 var(--display); display: block; margin-bottom: 4px; }
+.routine.mine { border-color: color-mix(in srgb, var(--z-piernas) 70%, var(--line)); box-shadow: inset 4px 0 0 var(--z-piernas), 0 4px 14px -10px rgb(44 47 53 / .35); }
+.steps { display: flex; gap: 6px; margin: 6px 0 22px; }
+.steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background-color .3s var(--ease); }
+.steps .on { background: var(--z-piernas); }
+h1.q { font-size: 1.9rem; margin-bottom: 20px; }
+.answers { display: grid; gap: 10px; }
+.answer { display: block; width: 100%; text-align: left; padding: 16px 18px; min-height: 64px; border-radius: var(--r); background: var(--board); border: 2px solid var(--line); font: inherit; color: inherit; cursor: pointer; transition: transform .2s var(--ease), border-color .2s var(--ease); }
+.answer strong { display: block; font: 600 1.25rem/1.15 var(--display); }
+.answer[aria-pressed=true] { border-color: var(--z-piernas); }
+.answer:active { transform: scale(.98); }
+.skipq { display: block; margin: 18px auto 0; }
+.field { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--board); color: var(--ink); font: inherit; }
+.field:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 4px; }
+.stats p { margin: 0; padding: 14px 16px; border-radius: var(--r); background: var(--board); border: 1px solid var(--line); }
+.stats strong { display: block; font: 600 2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.pref { margin: 14px 0 6px; font-weight: 600; }
+.pref + .chips { flex-wrap: wrap; overflow: visible; margin: 0 0 4px; padding: 0; }
+#main > .routine.mine, #main > .primary { margin-top: 22px; }
+.danger { display: block; margin-top: 18px; }
+.back.link { text-decoration: none; padding-left: 0; }
+.quizcard small::after { content: ' →'; }

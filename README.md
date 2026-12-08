@@ -12,6 +12,8 @@ No tiene anuncios ni cuentas, no cobra nada y funciona sin internet. Todo se gua
 
 Trae 68 ejercicios con fotos de inicio y final del movimiento (filtrables por zona, equipo y nivel), cuatro rutinas (Primer día, Casa sin equipo, Movilidad y Gimnasio), temporizador con pausa y ±15 s, e historial. Si un ejercicio no te gusta o no tienes la máquina, lo cambias por otro del mismo movimiento (en máquina, libre o más fácil), y cada uno tiene un enlace para buscar ejemplos en YouTube.
 
+Al abrirla por primera vez te hace 4 preguntas (tiempo, dónde entrenas, nivel y qué quieres trabajar) y arma "Tu rutina". Se puede saltar, y las respuestas se cambian después en Perfil. No hay cuenta: el perfil y el historial viven en el teléfono.
+
 Los consejos de la app son generales; no sustituyen a un médico, fisioterapeuta o entrenador.
 
 ## Instalar
@@ -26,6 +28,8 @@ npm start    # http://localhost:4180
 ```
 
 La app está en `www/` (HTML, CSS y JS, sin framework). Los ejercicios y rutinas están en `www/js/data.js`; si agregas uno, `sh tools/fotos.sh` baja sus fotos. El APK lo arma GitHub Actions con Capacitor (`tools/android.sh`), así que no hace falta Android Studio.
+
+Antes del quiz revisé otras apps de entrenamiento; lo que tomé de cada una y lo que dejé fuera está en [docs/REFERENCIAS.md](docs/REFERENCIAS.md).
 
 ## Licencia
 
