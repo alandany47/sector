@@ -47,6 +47,8 @@ function avanzar(s, steps, now) {
 
 const cambiosDe = rid => store.get('sector.cambios', {})[rid] ?? {};
 const efectiva = r => T.applySwaps(r, cambiosDe(r.id), EXERCISES);
+// "Más fácil" frente al ejercicio que reemplaza; "Más difícil" si pasa del nivel de la persona (o del ejercicio, sin perfil).
+const etiquetaNivel = (n, actual, tuyo) => n < actual ? '<em class="tag">Más fácil</em>' : n > Math.max(actual, tuyo) ? '<em class="tag up">Más difícil</em>' : '';
 const exRow = (x, cosas = '') => `
   <img src="${img(x.id)}" alt="" loading="lazy" width="96" height="64">
   <span><strong>${esc(x.nombre)}</strong><small>${ZONAS[x.zona]} · ${EQUIPOS[x.equipo]} · ${NIVELES[x.nivel]}</small>${cosas}</span>`;
@@ -90,7 +92,7 @@ function viewEjercicio(id) {
     <p class="fine">Abre fuera de la app y necesita internet.</p>
     <h2 class="label">Otras formas de hacerlo</h2>
     <ul class="exlist">${alternativas(x.id).map(id => byId[id]).map(a => `
-      <li><a href="#ejercicio/${a.id}" class="exrow" style="--z:var(--z-${a.zona})">${exRow(a, a.nivel < x.nivel ? '<em class="tag">Más fácil</em>' : '')}</a></li>`).join('')}</ul>
+      <li><a href="#ejercicio/${a.id}" class="exrow" style="--z:var(--z-${a.zona})">${exRow(a, etiquetaNivel(a.nivel, x.nivel, +perfil().nivel || x.nivel))}</a></li>`).join('')}</ul>
     <p class="fine">Fotos: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">free-exercise-db</a>. ${AVISO}</p>`;
 }
 
@@ -285,7 +287,7 @@ function viewCambiar(rid, k) {
     <p class="meta">En lugar de ${esc(actual.nombre)} · mismas series y descanso</p>
     <ul class="exlist">${opciones.map(a => `
       <li><button class="exrow" data-id="${a.id}" style="--z:var(--z-${a.zona})">${exRow(a,
-        a.id === original.id ? '<em class="tag">Original</em>' : a.nivel < original.nivel ? '<em class="tag">Más fácil</em>' : '')}</button></li>`).join('')}</ul>`;
+        a.id === original.id ? '<em class="tag">Original</em>' : etiquetaNivel(a.nivel, original.nivel, +perfil().nivel || original.nivel))}</button></li>`).join('')}</ul>`;
   $('#back').onclick = volver;
   main.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
     const todos = store.get('sector.cambios', {});
