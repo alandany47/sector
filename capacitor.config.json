@@ -1,0 +1,8 @@
+{
+  "appId": "tech.respawnlab.sector",
+  "appName": "SECTOR",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#8FB39A" }
+  }
+}

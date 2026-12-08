@@ -9,5 +9,13 @@
     "build": "node tools/files.mjs",
     "test": "node tests/timer.test.mjs",
     "start": "npm run build && python3 -m http.server 4180 -d www"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
   }
 }
