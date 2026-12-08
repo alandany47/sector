@@ -1,6 +1,6 @@
 # Referencias
 
-Apps que revisé antes de hacer el quiz (diciembre 2026). Tomé ideas de flujo, no código ni diseño. Las de código abierto son AGPL, GPL o MIT; no reusé nada de su código.
+Apps que revisé antes de hacer el quiz (diciembre 2026). Tomé ideas de flujo y las rehice a nuestra manera; nada de código ni diseño copiado, y nada que haga falta pagar. Las de código abierto son AGPL, GPL o MIT; no reusé nada de su código.
 
 | App | Qué hace bien | Qué estorba | Idea para SECTOR |
 |---|---|---|---|

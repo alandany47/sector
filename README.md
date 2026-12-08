@@ -2,7 +2,7 @@
 
 Una app de entrenamiento para Android que hice porque quería algo simple: elegir una rutina, que me cuente series y descansos y que me avise cuando se acaba el descanso aunque tenga el teléfono bloqueado.
 
-No tiene anuncios ni cuentas, no cobra nada y funciona sin internet. Todo se guarda en el teléfono.
+Es gratis para todos y así se va a quedar: sin anuncios, sin cuentas y sin funciones de paga. Funciona sin internet y todo se guarda en el teléfono.
 
 <p>
   <img src="docs/rutina.jpg" width="240" alt="Rutina Casa sin equipo">
