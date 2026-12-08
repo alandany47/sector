@@ -77,12 +77,13 @@ function viewRutina(id) {
     <a href="#entrenar" class="back">${icon('back')}Entrenar</a>
     <h1>${esc(r.nombre)}</h1>
     <p class="meta">${r.pasos.length} ejercicios · ~${r.minutos} min</p>
-    <ol class="route">${r.pasos.map(p => {
-      const x = byId[p.id];
+    <ol class="route">${r.pasos.map((p, k) => {
+      const x = byId[p.id], ultimo = k === r.pasos.length - 1;
       return `<li style="--z:var(--z-${x.zona})"><a href="#ejercicio/${x.id}">
         <strong>${esc(x.nombre)}</strong>
-        <small>${p.series} × ${p.cantidad}${x.segundos ? ' s' : ' reps'} · descanso ${p.descanso} s</small></a></li>`;
+        <small>${p.series} × ${p.cantidad}${x.segundos ? ' s' : ' reps'}${ultimo && p.series === 1 ? '' : ` · descanso ${p.descanso} s`}</small></a></li>`;
     }).join('')}</ol>
+    ${r.consejo ? `<aside class="advice"><p>${esc(r.consejo)}</p><p class="fine">${AVISO}</p></aside>` : ''}
     <button class="primary" id="go">${icon('play')}Empezar</button>`;
   $('#go').onclick = async () => {
     await N.askPermission();
@@ -218,13 +219,17 @@ function viewHistorial() {
 
 // ---------- Rutas ----------
 function go(h) { location.hash = h; }
+let lastHash = null;
 function route() {
   const [v, arg] = location.hash.slice(1).split('/');
   if (v !== 'sesion') { clearInterval(tick); document.body.classList.remove('in-session'); }
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'rutina' || v === 'sesion' ? 'entrenar' : v === 'ejercicio' ? 'ejercicios' : v || 'entrenar') ? 'page' : 'false'));
   ({ ejercicios: viewCatalogo, ejercicio: () => viewEjercicio(arg), historial: viewHistorial, rutina: () => viewRutina(arg), sesion: viewSesion }[v] || viewEntrenar)();
-  if (v !== 'sesion') scrollTo(0, 0);
+  // Pantalla nueva: arriba. La sesión se vuelve a pintar sola y no debe saltar.
+  if (location.hash !== lastHash) scrollTo(0, 0);
+  lastHash = location.hash;
 }
+history.scrollRestoration = 'manual';
 addEventListener('hashchange', route);
 // Al volver a la app, el reloj se pone al día con la hora real.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && location.hash === '#sesion') viewSesion(); });

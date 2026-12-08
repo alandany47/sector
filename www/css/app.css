@@ -138,9 +138,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .s-name { font-size: 1.8rem; margin: 10px 0 4px; }
 .s-name small { font: 600 .82rem/1.6 var(--display); letter-spacing: .08em; text-transform: uppercase; }
 .session .tip { font-size: 1rem; color: var(--ink-2); margin: 0 auto; }
-.s-actions { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
-.s-actions .primary { min-width: 200px; min-height: 64px; font-size: 1.35rem; }
-.round { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--line); background: var(--board); font: 600 1.05rem/1 var(--display); font-variant-numeric: tabular-nums; transition: transform .2s var(--ease); }
+.s-actions { display: flex; align-items: center; gap: 12px; margin-top: 22px; max-width: 100%; }
+.s-actions .primary { width: 200px; min-width: 0; flex: 0 1 auto; min-height: 64px; font-size: 1.35rem; white-space: nowrap; }
+.round { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--line); background: var(--board); font: 600 1.05rem/1 var(--display); font-variant-numeric: tabular-nums; transition: transform .2s var(--ease); }
 .skip { margin-top: 6px; }
 .s-photo { width: 100%; max-width: 360px; margin-top: auto; border-radius: var(--r) var(--r) 0 0; filter: saturate(.5) contrast(.95); opacity: .9; aspect-ratio: 3 / 2; object-fit: cover; }
 
