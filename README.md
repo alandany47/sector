@@ -12,6 +12,8 @@ Es gratis para todos y así se va a quedar: sin anuncios, sin cuentas y sin func
 
 Trae 68 ejercicios con fotos de inicio y final del movimiento (filtrables por zona, equipo y nivel), cuatro rutinas (Primer día, Casa sin equipo, Movilidad y Gimnasio), temporizador con pausa y ±15 s, e historial. Si un ejercicio no te gusta o no tienes la máquina, lo cambias por otro del mismo movimiento (en máquina, libre o más fácil), y cada uno tiene un enlace para buscar ejemplos en YouTube.
 
+En cada serie puedes anotar peso y repeticiones (ya vienen puestos los de la última vez), y en Historial ves cuántas veces entrenas por semana y una gráfica por ejercicio. Si no quieres registrar, se apaga en Perfil.
+
 Al abrirla por primera vez te hace 4 preguntas (tiempo, dónde entrenas, nivel y qué quieres trabajar) y arma "Tu rutina". Se puede saltar, y las respuestas se cambian después en Perfil. No hay cuenta: el perfil y el historial viven en el teléfono.
 
 Los consejos de la app son generales; no sustituyen a un médico, fisioterapeuta o entrenador.

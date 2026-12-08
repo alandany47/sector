@@ -1,6 +1,7 @@
 import { EXERCISES, ROUTINES, ZONAS, EQUIPOS, NIVELES, TIPS, AVISO, alternativas, ejemploUrl } from './data.js';
 import * as T from './timer.js';
 import { armar, PREGUNTAS } from './plan.js';
+import * as P from './progreso.js';
 import * as N from './notify.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -19,6 +20,31 @@ const perfil = () => store.get('sector.perfil', {});
 const rutinas = () => (perfil().enfoque ? [armar(perfil()), ...ROUTINES] : ROUTINES);
 // "Tu rutina" cambia con el perfil; la sesión guarda la que empezó para no romperse a la mitad.
 const baseDe = rid => { const s = store.get('sector.sesion', null); return (s?.rutina === rid && s.def) || rutinas().find(r => r.id === rid); };
+const registra = () => perfil().registrar !== false;
+const conPeso = x => !x.segundos && !['ninguno', 'liga'].includes(x.equipo);
+const dCorto = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
+const fdia = d => dCorto.format(new Date(d + 'T12:00:00'));
+const kgFmt = n => String(+n).replace('.', ',');
+
+// Lo que se propone para la serie actual: lo que ya escribió, o lo de la serie anterior de hoy, o lo de la última vez.
+function propuesta(ses, st) {
+  if (ses.draft?.i === ses.i) return ses.draft;
+  const x = byId[st.id];
+  const hoy = [...(ses.log ?? [])].reverse().find(l => l.id === st.id);
+  const antes = P.ultimaVez(store.get('sector.historial', []), st.id);
+  const ref = hoy ?? antes.find(l => l.serie === st.serie) ?? antes.at(-1);
+  return { i: ses.i, kg: conPeso(x) ? (ref?.kg ?? '') : null, reps: ref?.reps ?? st.cantidad };
+}
+// Avanza y, si el paso era una serie, la guarda en el registro de la sesión.
+function avanzar(s, steps, now) {
+  const st = steps[s.i], sig = { ...T.next(s, steps, now), draft: null };
+  if (st.tipo !== 'serie' || !registra()) return sig;
+  const p = propuesta(s, st);
+  const fila = st.segundos ? { id: st.id, serie: st.serie, seg: st.segundos }
+    : { id: st.id, serie: st.serie, reps: Math.max(0, Math.round(+p.reps) || 0), ...(p.kg !== null && p.kg !== '' && !isNaN(+p.kg) ? { kg: +p.kg } : {}) };
+  return { ...sig, log: [...(s.log ?? []), fila] };
+}
+
 const cambiosDe = rid => store.get('sector.cambios', {})[rid] ?? {};
 const efectiva = r => T.applySwaps(r, cambiosDe(r.id), EXERCISES);
 const exRow = (x, cosas = '') => `
@@ -59,6 +85,7 @@ function viewEjercicio(id) {
     <p class="meta" style="--z:var(--z-${x.zona})"><span class="dot"></span>${ZONAS[x.zona]} · ${EQUIPOS[x.equipo]} · ${NIVELES[x.nivel]}</p>
     <div class="photos"><img src="${img(x.id, 0)}" alt="${esc(x.nombre)}: posición inicial"><img src="${img(x.id, 1)}" alt="${esc(x.nombre)}: posición final"></div>
     <p class="tip">${esc(x.tip)}</p>
+    ${P.mejorPorDia(store.get('sector.historial', []), x.id).length ? `<a class="routine mine prog" href="#progreso/${x.id}"><strong>Tu progreso</strong><small>${P.mejorPorDia(store.get('sector.historial', []), x.id).length} días registrados</small></a>` : ''}
     <a class="ext" href="${ejemploUrl(x)}" target="_blank" rel="noopener noreferrer">Ver ejemplos en YouTube<span aria-hidden="true">↗</span></a>
     <p class="fine">Abre fuera de la app y necesita internet.</p>
     <h2 class="label">Otras formas de hacerlo</h2>
@@ -136,7 +163,7 @@ function act(fn) {
 function finish(ses, { r, steps }) {
   N.cancel();
   const hist = store.get('sector.historial', []);
-  hist.unshift({ fecha: new Date().toISOString(), rutina: r.id, nombre: r.nombre, series: ses.done, de: T.totalSeries(steps), minutos: Math.max(1, Math.round((Date.now() - ses.startedAt) / 60000)) });
+  hist.unshift({ fecha: new Date().toISOString(), rutina: r.id, nombre: r.nombre, sets: ses.log ?? [], series: ses.done, de: T.totalSeries(steps), minutos: Math.max(1, Math.round((Date.now() - ses.startedAt) / 60000)) });
   store.set('sector.historial', hist.slice(0, 500));
   localStorage.removeItem('sector.sesion');
   clearInterval(tick);
@@ -182,6 +209,7 @@ function viewSesion() {
       </div>
       <h1 class="s-name">${rest ? `<small>Sigue</small>` : ''}${esc(ex.nombre)}</h1>
       ${rest ? '' : `<p class="tip">${esc(ex.tip)}</p>`}
+      ${!rest && !st.segundos && registra() ? registroHtml(propuesta(ses, st), ex, st) : ''}
       <div class="s-actions">
         ${rest || ses.endsAt || ses.pausedLeft != null ? `
           <button class="round" id="minus" aria-label="Quitar 15 segundos">−15</button>
@@ -196,7 +224,13 @@ function viewSesion() {
       </p>
       <div class="s-photos"><img src="${img(ex.id, 0)}" alt="" width="480" height="322"><img src="${img(ex.id, 1)}" alt="" width="480" height="322"></div>
     </div>`;
-  $('#ok')?.addEventListener('click', () => act(T.next));
+  $('#ok')?.addEventListener('click', () => act(avanzar));
+  main.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    const [k, d] = b.dataset.d.split(':'), inp = $('#' + k);
+    inp.value = kgFmt(Math.max(0, (parseFloat(String(inp.value).replace(',', '.')) || 0) + +d));
+    guardarBorrador();
+  });
+  main.querySelectorAll('.stepper input').forEach(i => i.oninput = guardarBorrador);
   $('#timed')?.addEventListener('click', () => act(T.startTimed));
   $('#skip').onclick = () => act((s, steps, now) => st.tipo === 'serie' ? { ...T.next(s, steps, now), done: s.done } : T.next(s, steps, now));
   $('#pp')?.addEventListener('click', () => act((s, _, now) => s.pausedLeft != null ? T.resume(s, now) : T.pause(s, now)));
@@ -210,6 +244,21 @@ function viewSesion() {
   if (ses.endsAt) tick = setInterval(onTick, 250);
 }
 
+function registroHtml(p, ex, st) {
+  const antes = P.ultimaVez(store.get('sector.historial', []), ex.id).find(l => l.serie === st.serie);
+  const campo = (k, label, paso, modo) => `<div class="stepper"><span>${label}</span>
+    <button type="button" data-d="${k}:-${paso}" aria-label="Menos ${label}">−</button>
+    <input id="${k}" inputmode="${modo}" value="${p[k] === '' || p[k] == null ? '' : kgFmt(p[k])}" placeholder="—" aria-label="${label}">
+    <button type="button" data-d="${k}:${paso}" aria-label="Más ${label}">+</button></div>`;
+  return `<div class="logrow">${p.kg !== null ? campo('kg', 'kg', 2.5, 'decimal') : ''}${campo('reps', 'reps', 1, 'numeric')}</div>
+    <p class="last">${antes ? `La última vez: ${antes.kg != null ? kgFmt(antes.kg) + ' kg × ' : ''}${antes.reps} reps` : 'Primera vez con este ejercicio'}</p>`;
+}
+function guardarBorrador() {
+  const ses = store.get('sector.sesion', null); if (!ses) return;
+  const num = id => { const v = $('#' + id)?.value; return v == null ? null : v.trim() === '' ? '' : parseFloat(v.replace(',', '.')); };
+  store.set('sector.sesion', { ...ses, draft: { i: ses.i, kg: num('kg'), reps: num('reps') ?? '' } });
+}
+
 function onTick() {
   const c = sessionCtx(); if (!c) return clearInterval(tick);
   const left = T.remaining(c.ses, Date.now());
@@ -220,7 +269,7 @@ function onTick() {
     const total = c.steps[c.ses.i].segundos;
     const arc = $('.c-arc'); if (arc) arc.style.strokeDashoffset = C * (1 - left / total);
   }
-  if (left === 0) { N.ring('Listo', ''); act(T.next); }
+  if (left === 0) { N.ring('Listo', ''); act(avanzar); }
 }
 
 function viewCambiar(rid, k) {
@@ -292,6 +341,7 @@ function viewPerfil() {
       <p><strong>${hist.length}</strong><small>entrenamientos</small></p>
       <p><strong>${semana}</strong><small>en los últimos 7 días</small></p>
     </div>
+    <button class="toggle" id="registrar" aria-pressed="${registra()}"><span><strong>Registrar peso y repeticiones</strong><small>En cada serie, con lo de la última vez ya puesto</small></span><i aria-hidden="true"></i></button>
     <h2 class="label">Preferencias</h2>
     ${PREGUNTAS.map(q => `<p class="pref">${q.titulo}</p><div class="chips" role="group" aria-label="${q.titulo}">${q.opciones.map(([v, l]) =>
       `<button class="chip" data-k="${q.key}" data-v="${v}" aria-pressed="${pf[q.key] === v}">${l}</button>`).join('')}</div>`).join('')}
@@ -300,6 +350,7 @@ function viewPerfil() {
     ${tuya ? `<a class="link" href="#quiz">Repetir las preguntas</a>` : ''}
     <button class="link danger" id="borrar">Borrar mis datos de este teléfono</button>
     <p class="fine">Todo se guarda solo en este teléfono. No hay cuenta ni nube.</p>`;
+  $('#registrar').onclick = () => { store.set('sector.perfil', { ...perfil(), registrar: !registra() }); viewPerfil(); };
   $('#nombre').onchange = e => store.set('sector.perfil', { ...perfil(), nombre: e.target.value.trim() });
   main.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const actual = perfil();
@@ -314,11 +365,59 @@ function viewPerfil() {
   };
 }
 
+function barras(sem) {
+  const max = Math.max(3, ...sem.map(w => w.sesiones)), W = 320, H = 130, bw = W / sem.length;
+  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sesiones por semana, últimas ${sem.length} semanas: ${sem.map(w => w.sesiones).join(', ')}">
+    <line class="g" x1="0" y1="${H - 22}" x2="${W}" y2="${H - 22}"/>
+    ${sem.map((w, k) => { const h = (H - 44) * w.sesiones / max, x = k * bw + 6, y = H - 22 - h; return `
+      <rect class="bar${k === sem.length - 1 ? ' now' : ''}" x="${x}" y="${y}" width="${bw - 12}" height="${Math.max(h, 2)}" rx="4"/>
+      ${w.sesiones ? `<text x="${x + (bw - 12) / 2}" y="${y - 6}" text-anchor="middle">${w.sesiones}</text>` : ''}`; }).join('')}
+    <text class="ax" x="6" y="${H - 4}">${dCorto.format(sem[0].inicio)}</text>
+    <text class="ax" x="${W - 6}" y="${H - 4}" text-anchor="end">esta semana</text>
+  </svg></figure>`;
+}
+
+function linea(datos, color) {
+  const W = 320, H = 176, L = 40, B = 30, T = 18, Rr = 14;
+  const vals = datos.map(d => d.valor), lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || Math.max(1, hi * .1);
+  const x = k => datos.length === 1 ? (L + W - Rr) / 2 : L + (W - L - Rr) * k / (datos.length - 1);
+  const y = v => T + (H - B - T) * (1 - (v - lo + (hi === lo ? span / 2 : 0)) / span);
+  const u = datos[0].unidad, f = v => (u === 'kg' ? kgFmt(v) : v);
+  return `<figure class="chart" style="--c:${color}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mejor serie por día, de ${f(datos[0].valor)} a ${f(datos.at(-1).valor)} ${u}">
+    <line class="g" x1="${L}" y1="${y(hi)}" x2="${W - Rr}" y2="${y(hi)}"/><line class="g" x1="${L}" y1="${y(lo)}" x2="${W - Rr}" y2="${y(lo)}"/>
+    <text class="ax" x="${L - 6}" y="${y(hi) + 4}" text-anchor="end">${f(hi)}</text>
+    ${hi !== lo ? `<text class="ax" x="${L - 6}" y="${y(lo) + 4}" text-anchor="end">${f(lo)}</text>` : ''}
+    ${datos.length > 1 ? `<polyline class="ln" points="${datos.map((d, k) => `${x(k)},${y(d.valor)}`).join(' ')}"/>` : ''}
+    ${datos.map((d, k) => `<circle class="pt" cx="${x(k)}" cy="${y(d.valor)}" r="${k === datos.length - 1 ? 5 : 3.5}"/>`).join('')}
+    <text class="ax" x="${L}" y="${H - 4}">${fdia(datos[0].dia)}</text>
+    ${datos.length > 1 ? `<text class="ax" x="${W - Rr}" y="${H - 4}" text-anchor="end">${fdia(datos.at(-1).dia)}</text>` : ''}
+  </svg><figcaption>${u === 'kg' ? 'Peso más alto' : u === 'reps' ? 'Más repeticiones' : 'Más segundos'} de cada día, en ${u}</figcaption></figure>`;
+}
+
+function viewProgreso(id) {
+  const x = byId[id]; if (!x) return go('historial');
+  const d = P.mejorPorDia(store.get('sector.historial', []), id);
+  main.innerHTML = `
+    <a href="#historial" class="back">${icon('back')}Historial</a>
+    <h1>${esc(x.nombre)}</h1>
+    ${d.length ? `${linea(d, `var(--z-${x.zona})`)}
+    <ul class="hist">${[...d].reverse().map(p => `<li><strong>${p.unidad === 'kg' ? `${kgFmt(p.valor)} kg × ${p.reps}` : `${p.valor} ${p.unidad}`}</strong><small>${fdia(p.dia)}</small></li>`).join('')}</ul>`
+      : `<p class="empty">Todavía no registras este ejercicio. Al marcar "Serie hecha" se guarda el peso y las repeticiones.</p>`}
+    <a class="link" href="#ejercicio/${x.id}">Ver el ejercicio</a>`;
+}
+
 function viewHistorial() {
   const hist = store.get('sector.historial', []);
   const dfmt = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+  const ids = P.ejerciciosRegistrados(hist);
   main.innerHTML = `
     <h1>Historial</h1>
+    ${hist.length ? `<h2 class="label">Sesiones por semana</h2>${barras(P.porSemana(hist, 8))}` : ''}
+    ${ids.length ? `<h2 class="label">Progreso por ejercicio</h2><ul class="exlist">${ids.map(id => byId[id]).filter(Boolean).map(x => {
+      const d = P.mejorPorDia(hist, x.id), u = d.at(-1);
+      return `<li><a href="#progreso/${x.id}" class="exrow" style="--z:var(--z-${x.zona})">${exRow(x, `<em class="tag">${u.unidad === 'kg' ? kgFmt(u.valor) + ' kg' : u.valor + ' ' + u.unidad} · ${d.length} ${d.length === 1 ? 'día' : 'días'}</em>`)}</a></li>`;
+    }).join('')}</ul>` : ''}
+    ${hist.length ? `<h2 class="label">Sesiones</h2>` : ''}
     ${hist.length ? `<ul class="hist">${hist.map(h => `
       <li><strong>${esc(h.nombre)}</strong><small>${dfmt.format(new Date(h.fecha))} · ${h.series} de ${h.de} series · ${h.minutos} min</small></li>`).join('')}</ul>`
       : `<p class="empty">Aún no hay entrenamientos. Cuando termines uno, aparece aquí.</p>`}
@@ -330,8 +429,8 @@ let lastHash = null;
 function route() {
   const [v, arg, arg2] = location.hash.slice(1).split('/');
   if (v !== 'sesion') { clearInterval(tick); document.body.classList.remove('in-session'); }
-  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'rutina' || v === 'sesion' || v === 'cambiar' || v === 'quiz' ? 'entrenar' : v === 'ejercicio' ? 'ejercicios' : v || 'entrenar') ? 'page' : 'false'));
-  ({ ejercicios: viewCatalogo, ejercicio: () => viewEjercicio(arg), historial: viewHistorial, rutina: () => viewRutina(arg), cambiar: () => viewCambiar(arg, +arg2), quiz: () => viewQuiz(location.hash !== lastHash), perfil: viewPerfil, sesion: viewSesion }[v] || viewEntrenar)();
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'rutina' || v === 'sesion' || v === 'cambiar' || v === 'quiz' ? 'entrenar' : v === 'ejercicio' ? 'ejercicios' : v === 'progreso' ? 'historial' : v || 'entrenar') ? 'page' : 'false'));
+  ({ ejercicios: viewCatalogo, ejercicio: () => viewEjercicio(arg), historial: viewHistorial, rutina: () => viewRutina(arg), cambiar: () => viewCambiar(arg, +arg2), quiz: () => viewQuiz(location.hash !== lastHash), perfil: viewPerfil, progreso: () => viewProgreso(arg), sesion: viewSesion }[v] || viewEntrenar)();
   // la sesión se repinta cada segundo; solo subir si cambió la pantalla
   if (location.hash !== lastHash) scrollTo(0, 0);
   lastHash = location.hash;

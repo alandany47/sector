@@ -18,12 +18,12 @@ Apps que revisé antes de hacer el quiz (diciembre 2026). Tomé ideas de flujo y
 - Cambiar un ejercicio por otro del mismo movimiento (Fitbod "Replace"; ya estaba en la 0.3).
 - Descanso que arranca solo y se alarga con un toque (Flex, GymLog).
 - Todo en el teléfono, sin cuenta ni internet (Feeel, Flex).
+- Registro de peso y repeticiones por serie con lo de la última vez ya puesto, y gráficas de progreso (wger, Massive/Flex). Se puede apagar en Perfil para solo seguir la rutina.
 
 ## Qué decidimos no hacer
 
 - Cuenta, nube o servidor propio.
-- Dieta, medidas corporales y gráficas de progreso.
-- Registro de pesos por serie: la app guía; si hace falta, llegará después.
+- Dieta y medidas corporales.
 - Recomendaciones que "aprenden" del uso: el quiz arma la rutina con reglas simples que se pueden leer en `www/js/plan.js`.
 - Programas de varias semanas.
 

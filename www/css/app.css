@@ -191,3 +191,36 @@ h1.q { font-size: 1.9rem; margin-bottom: 20px; }
 .danger { display: block; margin-top: 18px; }
 .back.link { text-decoration: none; padding-left: 0; }
 .quizcard small::after { content: ' →'; }
+
+/* Registro por serie */
+.logrow { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.stepper { display: grid; grid-template-columns: 44px 64px 44px; grid-template-rows: auto 44px; align-items: center; text-align: center; }
+.stepper span { grid-column: 1 / -1; font: 600 .75rem/1.6 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.stepper button { height: 44px; border: 2px solid var(--line); background: var(--board); font: 600 1.3rem/1 var(--display); color: var(--ink); }
+.stepper button:first-of-type { border-radius: 12px 0 0 12px; border-right: 0; }
+.stepper button:last-of-type { border-radius: 0 12px 12px 0; border-left: 0; }
+.stepper input { height: 44px; width: 100%; border: 2px solid var(--line); background: var(--floor); text-align: center; font: 600 1.3rem/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; border-radius: 0; }
+.stepper input:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.last { margin: 6px 0 0; font-size: .85rem; color: var(--ink-2); }
+
+/* Gráficas */
+.chart { margin: 0 0 8px; padding: 12px 10px 8px; border-radius: var(--r); background: var(--board); border: 1px solid var(--line); }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .g { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+.chart .bar { fill: color-mix(in srgb, var(--z-piernas) 55%, var(--board)); }
+.chart .bar.now { fill: var(--z-piernas); }
+.chart text { font: 600 12px var(--display); fill: var(--ink); }
+.chart .ax { font: 400 11px system-ui, sans-serif; fill: var(--ink-2); }
+.chart .ln { fill: none; stroke: var(--c); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.chart .pt { fill: var(--board); stroke: var(--c); stroke-width: 2.5; }
+.chart figcaption { font-size: .8rem; color: var(--ink-2); margin-top: 4px; padding-left: 4px; }
+.routine.prog { margin-top: 18px; }
+
+/* Interruptor */
+.toggle { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 18px; padding: 14px 16px; text-align: left; border-radius: var(--r); background: var(--board); border: 1px solid var(--line); font: inherit; color: inherit; cursor: pointer; }
+.toggle span { flex: 1; }
+.toggle strong { display: block; font-weight: 600; }
+.toggle i { flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--line); position: relative; transition: background-color .2s var(--ease); }
+.toggle i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--board); transition: transform .2s var(--ease); }
+.toggle[aria-pressed=true] i { background: var(--z-piernas); }
+.toggle[aria-pressed=true] i::after { transform: translateX(18px); }

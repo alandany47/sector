@@ -147,6 +147,7 @@
  "js/data.js",
  "js/notify.js",
  "js/plan.js",
+ "js/progreso.js",
  "js/timer.js",
  "manifest.webmanifest"
 ]
