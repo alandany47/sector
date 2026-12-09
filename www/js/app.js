@@ -20,6 +20,12 @@ const perfil = () => store.get('sector.perfil', {});
 const rutinas = () => (perfil().enfoque ? [armar(perfil()), ...ROUTINES] : ROUTINES);
 // "Tu rutina" cambia con el perfil; la sesión guarda la que empezó para no romperse a la mitad.
 const baseDe = rid => { const s = store.get('sector.sesion', null); return (s?.rutina === rid && s.def) || rutinas().find(r => r.id === rid); };
+const TEMAS = [['salvia', 'Salvia', '#E5EAE4', '#8FB39A'], ['pizarra', 'Pizarra', '#262A30', '#8FB39A'], ['lavanda', 'Lavanda', '#E9E6EF', '#A99BCB'], ['mar', 'Mar', '#E2E9EC', '#7FA6A9']];
+function aplicarTema(t = perfil().tema) {
+  const tema = TEMAS.find(x => x[0] === t) ?? TEMAS[0];
+  document.documentElement.dataset.tema = tema[0];
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', tema[2]);
+}
 const registra = () => perfil().registrar !== false;
 const conPeso = x => !x.segundos && !['ninguno', 'liga'].includes(x.equipo);
 const dCorto = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
@@ -344,6 +350,9 @@ function viewPerfil() {
       <p><strong>${semana}</strong><small>en los últimos 7 días</small></p>
     </div>
     <button class="toggle" id="registrar" aria-pressed="${registra()}"><span><strong>Registrar peso y repeticiones</strong><small>En cada serie, con lo de la última vez ya puesto</small></span><i aria-hidden="true"></i></button>
+    <h2 class="label">Tema</h2>
+    <div class="temas" role="group" aria-label="Tema">${TEMAS.map(([v, l, a, b]) =>
+      `<button class="tema" data-tema="${v}" aria-pressed="${(pf.tema ?? 'salvia') === v}"><i style="--a:${a};--b:${b}"></i>${l}</button>`).join('')}</div>
     <h2 class="label">Preferencias</h2>
     ${PREGUNTAS.map(q => `<p class="pref">${q.titulo}</p><div class="chips" role="group" aria-label="${q.titulo}">${q.opciones.map(([v, l]) =>
       `<button class="chip" data-k="${q.key}" data-v="${v}" aria-pressed="${pf[q.key] === v}">${l}</button>`).join('')}</div>`).join('')}
@@ -352,6 +361,7 @@ function viewPerfil() {
     ${tuya ? `<a class="link" href="#quiz">Repetir las preguntas</a>` : ''}
     <button class="link danger" id="borrar">Borrar mis datos de este teléfono</button>
     <p class="fine">Todo se guarda solo en este teléfono. No hay cuenta ni nube.</p>`;
+  main.querySelectorAll('.tema').forEach(b => b.onclick = () => { store.set('sector.perfil', { ...perfil(), tema: b.dataset.tema }); aplicarTema(); viewPerfil(); });
   $('#registrar').onclick = () => { store.set('sector.perfil', { ...perfil(), registrar: !registra() }); viewPerfil(); };
   $('#nombre').onchange = e => store.set('sector.perfil', { ...perfil(), nombre: e.target.value.trim() });
   main.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
@@ -442,5 +452,6 @@ addEventListener('hashchange', route);
 // el reloj se pausa en segundo plano; al volver se recalcula con la hora real
 document.addEventListener('visibilitychange', () => { if (!document.hidden && location.hash === '#sesion') viewSesion(); });
 N.setupChannel();
+aplicarTema();
 route();
 if ('serviceWorker' in navigator && !N.isNative()) navigator.serviceWorker.register('sw.js');
