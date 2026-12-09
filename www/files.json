@@ -145,6 +145,7 @@
  "index.html",
  "js/app.js",
  "js/data.js",
+ "js/nav.js",
  "js/notify.js",
  "js/plan.js",
  "js/progreso.js",

@@ -1,6 +1,7 @@
 import { EXERCISES, ROUTINES, ZONAS, EQUIPOS, NIVELES, TIPS, AVISO, alternativas, ejemploUrl } from './data.js';
 import * as T from './timer.js';
 import { armar, PREGUNTAS } from './plan.js';
+import * as NAV from './nav.js';
 import * as P from './progreso.js';
 import * as N from './notify.js';
 
@@ -86,9 +87,10 @@ function viewCatalogo() {
 
 function viewEjercicio(id) {
   const x = byId[id];
-  if (!x) return go('ejercicios');
+  if (!x) return go('ejercicios', true);
+  const volver = NAV.volverDesde(history.state?.desde);
   main.innerHTML = `
-    <a href="#ejercicios" class="back">${icon('back')}Ejercicios</a>
+    <a href="${volver.href}" class="back">${icon('back')}${volver.texto}</a>
     <h1>${esc(x.nombre)}</h1>
     <p class="meta" style="--z:var(--z-${x.zona})"><span class="dot"></span>${ZONAS[x.zona]} · ${EQUIPOS[x.equipo]} · ${NIVELES[x.nivel]}</p>
     <div class="photos"><img src="${img(x.id, 0)}" alt="${esc(x.nombre)}: posición inicial"><img src="${img(x.id, 1)}" alt="${esc(x.nombre)}: posición final"></div>
@@ -121,7 +123,7 @@ function viewEntrenar() {
 
 function viewRutina(id) {
   const base = baseDe(id);
-  if (!base) return go('entrenar');
+  if (!base) return go('entrenar', true);
   const r = efectiva(base);
   main.innerHTML = `
     <a href="#entrenar" class="back">${icon('back')}Entrenar</a>
@@ -162,7 +164,7 @@ function save(ses, steps) {
 }
 
 function act(fn) {
-  const c = sessionCtx(); if (!c) return go('entrenar');
+  const c = sessionCtx(); if (!c) return go('entrenar', true);
   const ses = { ...c.ses, ...fn(c.ses, c.steps, Date.now()) };
   if (T.isFinished(ses, c.steps)) return finish(ses, c);
   save(ses, c.steps); lastLeft = null; viewSesion();
@@ -189,7 +191,7 @@ function finish(ses, { r, steps }) {
 const R = 92, C = 2 * Math.PI * R;
 function viewSesion() {
   const c = sessionCtx();
-  if (!c) return go('entrenar');
+  if (!c) return go('entrenar', true);
   const { ses, r, steps } = c;
   const st = steps[ses.i];
   const ex = st.tipo === 'serie' ? byId[st.id] : byId[steps[ses.i + 1].id];
@@ -283,7 +285,7 @@ function onTick() {
 function viewCambiar(rid, k) {
   const base = baseDe(rid);
   const p = base && efectiva(base).pasos[k];
-  if (!p) return go('entrenar');
+  if (!p) return go('entrenar', true);
   const actual = byId[p.id], original = byId[p.original ?? p.id];
   const volver = () => go(store.get('sector.sesion', null)?.rutina === rid ? 'sesion' : `rutina/${rid}`);
   const opciones = [original, ...alternativas(original.id).map(id => byId[id])].filter(x => x.id !== actual.id);
@@ -308,6 +310,7 @@ function viewCambiar(rid, k) {
 
 let qPaso = 0, qResp = {};
 function viewQuiz(reiniciar) {
+  alAtras = () => qPaso > 0 && ($('#qback').click(), true);
   if (reiniciar) { qPaso = 0; qResp = {}; }
   const q = PREGUNTAS[qPaso];
   const prev = qResp[q.key] ?? perfil()[q.key];
@@ -322,13 +325,13 @@ function viewQuiz(reiniciar) {
     <div class="answers">${q.opciones.map(([v, l, d]) => `
       <button class="answer" data-v="${v}" aria-pressed="${prev === v}"><strong>${l}</strong>${d ? `<small>${d}</small>` : ''}</button>`).join('')}</div>
     <button class="link skipq" id="qskip">Saltar, prefiero elegir yo</button>`;
-  $('#qback').onclick = () => { if (qPaso) { qPaso--; viewQuiz(); } else go('entrenar'); };
-  $('#qskip').onclick = () => { store.set('sector.perfil', { ...perfil(), saltado: true }); go('entrenar'); };
+  $('#qback').onclick = () => { if (qPaso) { qPaso--; viewQuiz(); } else if (depth > 0) history.back(); else go('entrenar', true); };
+  $('#qskip').onclick = () => { store.set('sector.perfil', { ...perfil(), saltado: true }); go('entrenar', true); };
   main.querySelectorAll('.answer').forEach(b => b.onclick = () => {
     qResp[q.key] = b.dataset.v;
     if (++qPaso < PREGUNTAS.length) return viewQuiz();
     guardarPerfil(qResp);
-    go('rutina/tuya');
+    go('rutina/tuya', true);
   });
 }
 
@@ -407,7 +410,7 @@ function linea(datos, color) {
 }
 
 function viewProgreso(id) {
-  const x = byId[id]; if (!x) return go('historial');
+  const x = byId[id]; if (!x) return go('historial', true);
   const d = P.mejorPorDia(store.get('sector.historial', []), id);
   main.innerHTML = `
     <a href="#historial" class="back">${icon('back')}Historial</a>
@@ -436,17 +439,39 @@ function viewHistorial() {
     <p class="fine">Se guarda solo en este teléfono. Si desinstalas la app, se borra.</p>`;
 }
 
-function go(h) { location.hash = h; }
-let lastHash = null;
+// depth: cuántas pantallas hay detrás dentro de la app; desde: la pantalla anterior.
+let lastHash = null, depth = 0, reemplazo = false, alAtras = null;
+function go(h, replace = false) {
+  if (!replace) return void (location.hash = h);
+  reemplazo = true; location.replace('#' + h);
+}
 function route() {
+  if (history.state?.n == null) history.replaceState(reemplazo ? { n: depth, desde: history.state?.desde ?? null } : { n: lastHash == null ? 0 : depth + 1, desde: lastHash }, '');
+  reemplazo = false; depth = history.state.n; alAtras = null;
   const [v, arg, arg2] = location.hash.slice(1).split('/');
   if (v !== 'sesion') { clearInterval(tick); document.body.classList.remove('in-session'); }
-  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'rutina' || v === 'sesion' || v === 'cambiar' || v === 'quiz' ? 'entrenar' : v === 'ejercicio' ? 'ejercicios' : v === 'progreso' ? 'historial' : v || 'entrenar') ? 'page' : 'false'));
+  const tab = NAV.pestana(location.hash);
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === tab ? 'page' : 'false'));
   ({ ejercicios: viewCatalogo, ejercicio: () => viewEjercicio(arg), historial: viewHistorial, rutina: () => viewRutina(arg), cambiar: () => viewCambiar(arg, +arg2), quiz: () => viewQuiz(location.hash !== lastHash), perfil: viewPerfil, progreso: () => viewProgreso(arg), sesion: viewSesion }[v] || viewEntrenar)();
   // la sesión se repinta cada segundo; solo subir si cambió la pantalla
   if (location.hash !== lastHash) scrollTo(0, 0);
   lastHash = location.hash;
 }
+function atras() {
+  if (alAtras?.()) return;
+  const r = NAV.atras({ depth, hash: location.hash });
+  if (r === 'back') history.back();
+  else if (r === 'home') go('entrenar', true);
+  else globalThis.Capacitor?.Plugins?.App?.exitApp();
+}
+globalThis.Capacitor?.Plugins?.App?.addListener('backButton', atras);
+// "Volver" a la pantalla de la que viniste es ir atrás, no apilar otra igual.
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href^="#"]');
+  if (!a) return;
+  if (a.classList.contains('back') && depth > 0 && history.state?.desde === a.getAttribute('href')) { e.preventDefault(); history.back(); return; }
+  if (a.dataset.v === 'entrenar') { e.preventDefault(); go(NAV.entrenar({ sesion: store.get('sector.sesion', null), perfil: perfil(), hash: location.hash }).slice(1)); }
+});
 history.scrollRestoration = 'manual';
 addEventListener('hashchange', route);
 // el reloj se pausa en segundo plano; al volver se recalcula con la hora real

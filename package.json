@@ -7,11 +7,12 @@
   "type": "module",
   "scripts": {
     "build": "node tools/files.mjs",
-    "test": "node tests/timer.test.mjs && node tests/plan.test.mjs && node tests/progreso.test.mjs",
+    "test": "node tests/timer.test.mjs && node tests/plan.test.mjs && node tests/progreso.test.mjs && node tests/nav.test.mjs",
     "start": "npm run build && python3 -m http.server 4180 -d www"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.1.1",
     "@capacitor/local-notifications": "^9.0.0"
   },
